@@ -1,39 +1,74 @@
-import { useState } from 'react'
-import { CLASSES } from '../data/config.js'
+import { useEffect, useState } from 'react'
+import { listClasses, SERVER_MODE } from '../lib/api.js'
 import { listRecent, forgetRecent } from '../lib/storage.js'
 import Mascot, { MASCOT_NAME } from './Mascot.jsx'
+import Typewriter from './Typewriter.jsx'
 
-export default function Login({ onLogin }) {
-  const [classId, setClassId] = useState('')
+export default function Login({ onLogin, onTeacher }) {
+  const [classes, setClasses] = useState(null)
+  const [loadError, setLoadError] = useState('')
+  const [classId, setClassId] = useState(null)
   const [name, setName] = useState('')
   const [recent, setRecent] = useState(listRecent)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  const load = () => {
+    setLoadError('')
+    listClasses()
+      .then(setClasses)
+      .catch((e) => setLoadError(e.message))
+  }
+  useEffect(load, [])
+
   const trimmed = name.trim().replace(/\s+/g, ' ')
-  const valid = classId && trimmed.length >= 2 && trimmed.length <= 10
+  const cls = classes?.find((c) => c.id === classId)
+  const valid = cls && trimmed.length >= 2 && trimmed.length <= 10
+
+  const go = async (c, n) => {
+    setBusy(true)
+    setError('')
+    try {
+      await onLogin(c, n)
+    } catch (e) {
+      setError(e.message || '로그인하지 못했어요.')
+      setBusy(false)
+    }
+  }
 
   const submit = (e) => {
     e.preventDefault()
-    if (valid) onLogin(classId, trimmed)
+    if (valid && !busy) go(cls, trimmed)
   }
+
+  // 최근 접속 목록 중 지금도 있는 반만 보여 주기
+  const recentValid = classes ? recent.filter((r) => classes.some((c) => c.id === r.classId)) : []
 
   return (
     <div className="login">
       <div className="login-card">
         <Mascot mood="cheer" size={110} className="login-mascot" message={`안녕! 나는 선장 ${MASCOT_NAME}야. 같이 문법 섬을 정복하자!`} />
         <h1>중1 문법 어드벤처</h1>
+        <Typewriter text="Fly me to the world!" />
 
-        {recent.length > 0 && (
+        {recentValid.length > 0 && (
           <div className="recent">
             <p className="label">이 기기에서 최근 접속</p>
             <div className="recent-list">
-              {recent.map((r) => (
+              {recentValid.map((r) => (
                 <span key={r.classId + r.name} className="recent-item">
-                  <button type="button" className="chip" onClick={() => onLogin(r.classId, r.name)}>
-                    {r.classId} {r.name}
+                  <button
+                    type="button"
+                    className="chip"
+                    disabled={busy}
+                    onClick={() => go(classes.find((c) => c.id === r.classId), r.name)}
+                  >
+                    {classes.find((c) => c.id === r.classId).name} {r.name}
                   </button>
                   <button
                     type="button"
                     className="chip-x"
-                    aria-label={`${r.classId} ${r.name} 목록에서 지우기`}
+                    aria-label={`${r.name} 목록에서 지우기`}
                     onClick={() => {
                       forgetRecent(r.classId, r.name)
                       setRecent(listRecent())
@@ -49,19 +84,30 @@ export default function Login({ onLogin }) {
 
         <form onSubmit={submit}>
           <p className="label">우리 반</p>
-          <div className="class-grid">
-            {CLASSES.map((c) => (
-              <button
-                type="button"
-                key={c}
-                className={'class-btn' + (classId === c ? ' selected' : '')}
-                aria-pressed={classId === c}
-                onClick={() => setClassId(c)}
-              >
-                {c}
+          {loadError ? (
+            <div className="error-box">
+              <p>{loadError}</p>
+              <button type="button" className="btn small" onClick={load}>
+                다시 시도
               </button>
-            ))}
-          </div>
+            </div>
+          ) : !classes ? (
+            <p className="muted">반 목록을 불러오는 중…</p>
+          ) : (
+            <div className="class-grid">
+              {classes.map((c) => (
+                <button
+                  type="button"
+                  key={c.id}
+                  className={'class-btn' + (classId === c.id ? ' selected' : '')}
+                  aria-pressed={classId === c.id}
+                  onClick={() => setClassId(c.id)}
+                >
+                  {c.name}
+                </button>
+              ))}
+            </div>
+          )}
           <label className="label" htmlFor="name">
             이름
           </label>
@@ -74,11 +120,19 @@ export default function Login({ onLogin }) {
             maxLength={10}
             autoComplete="off"
           />
-          <button className="btn primary big" disabled={!valid}>
-            모험 시작! 🚀
+          {error && <p className="error-text">{error}</p>}
+          <button className="btn primary big" disabled={!valid || busy}>
+            {busy ? '들어가는 중…' : '모험 시작! 🚀'}
           </button>
         </form>
-        <p className="note">같은 반, 같은 이름으로 들어오면 기록이 이어져요. 지금은 학습 기록이 이 기기에 저장돼요.</p>
+        <p className="note">
+          {SERVER_MODE
+            ? '같은 반, 같은 이름으로 들어오면 어느 기기에서든 기록이 이어져요.'
+            : '체험 모드: 학습 기록이 이 기기에만 저장돼요.'}
+        </p>
+        <button type="button" className="btn ghost" onClick={onTeacher}>
+          👩‍🏫 선생님 화면
+        </button>
       </div>
     </div>
   )

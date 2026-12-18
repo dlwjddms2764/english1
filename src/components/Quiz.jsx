@@ -184,8 +184,8 @@ export default function Quiz({ title, questions, onAnswer, onFinish, onQuit }) {
   const check = () => {
     if (result !== null || !canSubmit(q, r)) return
     const ok = grade(q, toGradable(q, r))
-    const { gained, mastered } = onAnswer(q, ok)
     const newCombo = ok ? combo + 1 : 0
+    const { gained, mastered } = onAnswer(q, ok, newCombo)
     const isCombo = ok && newCombo >= 3 && newCombo % 3 === 0
     play(ok ? (isCombo ? 'combo' : 'correct') : 'wrong')
     setResult(ok)

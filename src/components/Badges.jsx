@@ -1,0 +1,32 @@
+import { BADGES } from '../data/badges.js'
+import { earnedBadges } from '../lib/progress.js'
+
+export default function Badges({ student, onBack }) {
+  const earned = new Set(earnedBadges(student).map((b) => b.id))
+  return (
+    <div className="badges">
+      <button className="back" onClick={onBack}>
+        ← 지도
+      </button>
+      <h2>🎖️ 나의 배지</h2>
+      <p className="muted">
+        {BADGES.length}개 중 {earned.size}개를 모았어요.
+      </p>
+      <ul className="badge-grid">
+        {BADGES.map((b) => {
+          const on = earned.has(b.id)
+          return (
+            <li key={b.id} className={'badge-card' + (on ? ' on' : '')}>
+              <span className="badge-icon" aria-hidden="true">
+                {on ? b.icon : '🔒'}
+              </span>
+              <span className="badge-name">{b.name}</span>
+              <span className="badge-desc">{b.desc}</span>
+              <span className="sr-only">{on ? '받음' : '아직 못 받음'}</span>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}

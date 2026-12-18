@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import Login from './components/Login.jsx'
 import Header from './components/Header.jsx'
 import WorldMap from './components/WorldMap.jsx'
@@ -7,20 +7,26 @@ import Concept from './components/Concept.jsx'
 import Quiz from './components/Quiz.jsx'
 import Result from './components/Result.jsx'
 import WrongNote from './components/WrongNote.jsx'
+import Ranking from './components/Ranking.jsx'
+import Badges from './components/Badges.jsx'
+import Toast from './components/Toast.jsx'
+import Teacher from './components/Teacher.jsx'
 import { UNITS } from './data/units/index.js'
 import { STAGES } from './data/config.js'
-import { loadStudent, saveStudent, getCurrent, setCurrent, getSetting, setSetting } from './lib/storage.js'
-import { questionsFor, recordAnswer, recordStage } from './lib/progress.js'
-import { setSoundEnabled } from './lib/sound.js'
+import { getCurrent, setCurrent, getSetting, setSetting } from './lib/storage.js'
+import { loginStudent, saveStudent } from './lib/api.js'
+import { questionsFor, recordAnswer, recordStage, earnedBadges } from './lib/progress.js'
+import { setSoundEnabled, play } from './lib/sound.js'
 
 // 화면(screen) 종류
-//   map | island | concept | quiz | result | wrongnote
+//   map | island | concept | quiz | result | wrongnote | ranking | badges
 export default function App() {
-  const [student, setStudent] = useState(() => {
-    const cur = getCurrent()
-    return cur ? loadStudent(cur.classId, cur.name) : null
-  })
+  const [mode, setMode] = useState(() => (location.hash === '#teacher' ? 'teacher' : 'student'))
+  const [student, setStudent] = useState(null)
+  const [unlockAll, setUnlockAll] = useState(false)
+  const [restoring, setRestoring] = useState(() => !!getCurrent())
   const [screen, setScreen] = useState({ name: 'map' })
+  const [toasts, setToasts] = useState([])
   const [bigText, setBigText] = useState(() => getSetting('bigText', false))
   const [soundOn, setSoundOn] = useState(() => getSetting('sound', true))
 
@@ -36,23 +42,64 @@ export default function App() {
 
   useEffect(() => {
     window.scrollTo(0, 0)
-  }, [screen])
+  }, [screen, mode])
 
-  const update = (next) => setStudent(saveStudent(next))
+  // 주소 끝에 #teacher를 붙이면 교사 화면으로
+  useEffect(() => {
+    const onHash = () => setMode(location.hash === '#teacher' ? 'teacher' : 'student')
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
 
-  const login = (classId, name) => {
-    const s = loadStudent(classId, name)
-    setCurrent({ classId, name })
-    setStudent(saveStudent(s))
+  const login = async (cls, name) => {
+    const res = await loginStudent(cls, name)
+    setCurrent({ classId: cls.id, className: cls.name, name })
+    setUnlockAll(res.unlockAll)
+    setStudent(res.student)
     setScreen({ name: 'map' })
   }
+
+  // 새로 고침해도 로그인 상태 유지
+  useEffect(() => {
+    const cur = getCurrent()
+    if (!cur) return
+    login({ id: cur.classId, name: cur.className || cur.classId }, cur.name)
+      .catch(() => setCurrent(null))
+      .finally(() => setRestoring(false))
+  }, [])
 
   const logout = () => {
     setCurrent(null)
     setStudent(null)
   }
 
-  if (!student) return <Login onLogin={login} />
+  const goTeacher = () => {
+    setMode('teacher')
+    history.replaceState(null, '', '#teacher')
+  }
+  const goStudent = () => {
+    setMode('student')
+    history.replaceState(null, '', location.pathname + location.search)
+  }
+
+  const dismissToast = useCallback(() => setToasts((t) => t.slice(1)), [])
+
+  if (mode === 'teacher') return <Teacher onExit={goStudent} />
+  if (restoring) return <div className="loading">🏝️ 불러오는 중…</div>
+  if (!student) return <Login onLogin={login} onTeacher={goTeacher} />
+
+  // 기록이 바뀔 때마다: 저장하고, 새로 받은 배지가 있으면 알림
+  const update = (next) => {
+    const before = new Set(earnedBadges(student).map((b) => b.id))
+    const fresh = earnedBadges(next).filter((b) => !before.has(b.id))
+    const saved = { ...next, lastActive: Date.now() }
+    setStudent(saved)
+    saveStudent(saved)
+    if (fresh.length) {
+      setToasts((t) => [...t, ...fresh])
+      setTimeout(() => play('combo'), 600)
+    }
+  }
 
   const goMap = () => setScreen({ name: 'map' })
   const openUnit = (unitIndex) => setScreen({ name: 'island', unitIndex })
@@ -69,8 +116,8 @@ export default function App() {
 
   const startWrongNote = (questions) => setScreen({ name: 'quiz', wrongNote: true, questions, run: Date.now() })
 
-  const onAnswer = (q, correct) => {
-    const res = recordAnswer(student, q, correct)
+  const onAnswer = (q, correct, combo) => {
+    const res = recordAnswer(student, q, correct, combo)
     update(res.student)
     return res
   }
@@ -92,6 +139,9 @@ export default function App() {
     <Header
       student={student}
       wrongCount={Object.keys(student.wrong).length}
+      badgeCount={earnedBadges(student).length}
+      onRanking={() => setScreen({ name: 'ranking' })}
+      onBadges={() => setScreen({ name: 'badges' })}
       bigText={bigText}
       onToggleText={() => setBigText(!bigText)}
       soundOn={soundOn}
@@ -104,9 +154,9 @@ export default function App() {
 
   let body = null
   const s = screen
-  if (s.name === 'map') body = <WorldMap student={student} onOpenUnit={openUnit} />
+  if (s.name === 'map') body = <WorldMap student={student} unlockAll={unlockAll} onOpenUnit={openUnit} />
   else if (s.name === 'island')
-    body = <IslandView student={student} unitIndex={s.unitIndex} onStart={(k) => startStage(s.unitIndex, k)} onBack={goMap} />
+    body = <IslandView student={student} unitIndex={s.unitIndex} unlockAll={unlockAll} onStart={(k) => startStage(s.unitIndex, k)} onBack={goMap} />
   else if (s.name === 'concept')
     body = <Concept unit={UNITS[s.unitIndex]} onStartCheck={() => startQuiz(s.unitIndex, 'concept')} onBack={() => openUnit(s.unitIndex)} />
   else if (s.name === 'quiz') {
@@ -158,11 +208,14 @@ export default function App() {
       )
     }
   } else if (s.name === 'wrongnote') body = <WrongNote student={student} onStart={startWrongNote} onBack={goMap} />
+  else if (s.name === 'ranking') body = <Ranking student={student} onBack={goMap} />
+  else if (s.name === 'badges') body = <Badges student={student} onBack={goMap} />
 
   return (
     <div className="app">
       {header}
       <main className="main">{body}</main>
+      {toasts[0] && <Toast key={toasts[0].id} badge={toasts[0]} onDone={dismissToast} />}
     </div>
   )
 }

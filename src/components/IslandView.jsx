@@ -14,7 +14,7 @@ export function Stars({ count, size = '' }) {
   )
 }
 
-export default function IslandView({ student, unitIndex, onStart, onBack }) {
+export default function IslandView({ student, unitIndex, unlockAll, onStart, onBack }) {
   const unit = UNITS[unitIndex]
   return (
     <div className="island-view">
@@ -33,7 +33,7 @@ export default function IslandView({ student, unitIndex, onStart, onBack }) {
       </div>
       <ol className="stage-path">
         {STAGES.map((stage, si) => {
-          const open = isStageUnlocked(student, unitIndex, si)
+          const open = isStageUnlocked(student, unitIndex, si, unlockAll)
           const rec = student.stages[stageId(unit.id, stage.key)]
           return (
             <li key={stage.key}>
