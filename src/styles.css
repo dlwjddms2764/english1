@@ -1069,3 +1069,23 @@ th {
     transform: rotate(-6deg);
   }
 }
+
+/* ===== 그만하기 확인 ===== */
+.confirm {
+  background: #fff;
+  border: 3px solid var(--primary);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin: 8px 0;
+  box-shadow: var(--shadow);
+  animation: slide-up 0.2s ease-out;
+}
+.confirm p {
+  margin: 0 0 10px;
+  font-weight: 700;
+}
+.confirm-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}

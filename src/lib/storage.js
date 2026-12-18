@@ -67,8 +67,7 @@ export function getCurrent() {
 }
 
 export function setCurrent(value) {
-  if (value) write(`${PREFIX}:current`, value)
-  else localStorage.removeItem(`${PREFIX}:current`)
+  write(`${PREFIX}:current`, value || null)
 }
 
 export function getSetting(name, fallback) {

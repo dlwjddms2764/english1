@@ -212,14 +212,12 @@ export default function Quiz({ title, questions, onAnswer, onFinish, onQuit }) {
     feedbackRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
   }, [result])
 
-  const quit = () => {
-    if (window.confirm('그만할까요? 지금까지 푼 문제의 포인트와 오답은 저장돼요.')) onQuit()
-  }
+  const [confirmQuit, setConfirmQuit] = useState(false)
 
   return (
     <div className="quiz">
       <div className="quiz-top">
-        <button className="back" onClick={quit}>
+        <button className="back" onClick={() => setConfirmQuit(true)}>
           ✕ 그만하기
         </button>
         <span className="quiz-title">{title}</span>
@@ -227,6 +225,19 @@ export default function Quiz({ title, questions, onAnswer, onFinish, onQuit }) {
           {index + 1} / {questions.length}
         </span>
       </div>
+      {confirmQuit && (
+        <div className="confirm" role="alertdialog" aria-label="그만하기 확인">
+          <p>그만할까요? 지금까지 푼 문제의 포인트와 오답은 저장돼요.</p>
+          <div className="confirm-actions">
+            <button className="btn" onClick={() => setConfirmQuit(false)}>
+              계속 풀기
+            </button>
+            <button className="btn primary" onClick={onQuit}>
+              그만하기
+            </button>
+          </div>
+        </div>
+      )}
       <div className="progress" role="progressbar" aria-valuenow={index + 1} aria-valuemin={1} aria-valuemax={questions.length}>
         <div className="progress-fill" style={{ width: `${((index + (result !== null ? 1 : 0)) / questions.length) * 100}%` }} />
       </div>

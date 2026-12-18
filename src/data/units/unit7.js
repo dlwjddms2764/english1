@@ -251,11 +251,11 @@ export default {
       {
         type: 'order',
         prompt: '우리말에 맞게 단어를 배열하세요.',
-        meaning: '수학은 과학보다 더 어렵지 않다.',
-        words: ['math', 'is', 'not', 'more', 'difficult', 'than', 'science'],
-        answers: ['math is not more difficult than science'],
+        meaning: '그것은 세계에서 가장 긴 강이다.',
+        words: ['it', 'is', 'the', 'longest', 'river', 'in', 'the', 'world'],
+        answers: ['it is the longest river in the world'],
         end: '.',
-        explanation: '부정문은 is 뒤에 not을 쓰고, 그 뒤에 비교급(more difficult) + than + science를 써요.',
+        explanation: 'the + 최상급(longest) + 명사(river) 뒤에 범위를 나타내는 in the world(세계에서)를 써요.',
       },
       {
         type: 'fix',
