@@ -23,7 +23,7 @@ export default {
         { en: '**Playing** soccer **is** exciting.', ko: '축구를 하는 것은 신난다.' },
         { en: 'Her job is **teaching** children.', ko: '그녀의 직업은 아이들을 가르치는 것이다.' },
       ],
-      tip: '주어로 쓰인 동명사는 **하나의 일**로 보아 단수로 취급해요. 그래서 뒤에 **is**나 3인칭 단수 동사가 와요. (Playing games **is** fun. / Playing games are fun. ✗) -ing 만드는 법은 현재진행형(3단원)과 같아요: make → making, swim → swimming, lie → lying',
+      tip: '주어로 쓰인 동명사는 **하나의 일**로 보아 단수로 취급해요. 그래서 뒤에 **is**나 3인칭 단수 동사가 와요. (Playing games **is** fun. / Playing games are fun. ✗) -ing 만드는 법은 현재진행형(2단원)과 같아요: make → making, swim → swimming, lie → lying',
     },
     {
       heading: '동명사를 목적어로 쓰는 동사',
