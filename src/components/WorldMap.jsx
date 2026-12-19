@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { isUnitUnlocked, unitStars, stageId } from '../lib/progress.js'
 import Mascot, { line } from './Mascot.jsx'
 
-export default function WorldMap({ student, unlockAll, onOpenUnit }) {
+export default function WorldMap({ student, unlockAll, onOpenUnit, onBattle }) {
   const maxStars = STAGES.length * 3
   const clearedUnits = UNITS.filter((u) => student.stages[stageId(u.id, 'boss')]?.cleared).length
   const [message] = useState(() => (clearedUnits === UNITS.length ? '모든 섬을 정복했어! 너는 진짜 문법 선장이야! 🏆' : line('map')))
@@ -18,6 +18,11 @@ export default function WorldMap({ student, unlockAll, onOpenUnit }) {
           정복한 섬 {clearedUnits} / {UNITS.length}
         </p>
       </div>
+      {onBattle && (
+        <button className="btn battle-entry" onClick={onBattle}>
+          ⚔️ 퀴즈 대결 참가
+        </button>
+      )}
       <ol className="map-path">
         {UNITS.map((unit, i) => {
           const open = isUnitUnlocked(student, i, unlockAll)

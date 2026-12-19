@@ -207,3 +207,127 @@ export async function teacherChangePassword(password, next) {
   await teacherCheck(password)
   write('teacher-password', next)
 }
+
+/* ---------- 실시간 퀴즈 대결 ---------- */
+// 서버 모드: Supabase 함수 / 체험 모드: 같은 브라우저의 여러 탭끼리 이 기기 저장소를 함께 씀
+
+const BATTLE_MESSAGES = {
+  no_battle: '그런 입장 코드가 없어요. 숫자 4자리를 다시 확인해 주세요.',
+  battle_ended: '이미 끝난 대결이에요.',
+  other_class: '다른 반의 대결이에요.',
+}
+
+const battleError = (code) => new ApiError(code, BATTLE_MESSAGES[code] || MESSAGES[code] || '오류가 났어요.')
+
+async function battleRpc(fn, args) {
+  try {
+    return await rpc(fn, args)
+  } catch (e) {
+    throw BATTLE_MESSAGES[e.code] ? battleError(e.code) : e
+  }
+}
+
+const localBattle = (code) => read(`battle:${code}`, null)
+const saveLocalBattle = (b) => write(`battle:${b.code}`, b)
+
+export async function battleCreate(password, { classId, title, questions, timeLimit }) {
+  if (SERVER_MODE) {
+    return battleRpc('battle_create', { p_password: password, p_class_id: classId, p_title: title, p_questions: questions, p_time_limit: timeLimit })
+  }
+  await teacherCheck(password)
+  let code
+  do code = String(Math.floor(Math.random() * 10000)).padStart(4, '0')
+  while (localBattle(code))
+  saveLocalBattle({ code, classId, title, questions, timeLimit, state: 'lobby', current: -1, startedAt: 0, players: [], answers: [] })
+  return code
+}
+
+export async function battleJoin(code, cls, name) {
+  if (SERVER_MODE) return battleRpc('battle_join', { p_code: code, p_class_id: cls.id, p_name: name })
+  const b = localBattle(code)
+  if (!b) throw battleError('no_battle')
+  if (b.state === 'end') throw battleError('battle_ended')
+  if (b.classId != null && b.classId !== cls.id) throw battleError('other_class')
+  const display = b.classId == null ? `${cls.name} ${name}` : name
+  let p = b.players.find((x) => x.name === display)
+  if (!p) {
+    p = { id: `p${Date.now()}${Math.random().toString(36).slice(2, 6)}`, name: display, score: 0, joinedAt: Date.now() }
+    b.players.push(p)
+    saveLocalBattle(b)
+  }
+  return { player_id: p.id, name: p.name }
+}
+
+export async function battleAnswer(code, playerId, q, choice) {
+  if (SERVER_MODE) return battleRpc('battle_answer', { p_code: code, p_player_id: playerId, p_q: q, p_choice: choice })
+  const b = localBattle(code)
+  if (!b || b.state !== 'question' || b.current !== q) return
+  const p = b.players.find((x) => x.id === playerId)
+  if (!p || b.answers.some((a) => a.playerId === playerId && a.q === q)) return
+  const elapsed = (Date.now() - b.startedAt) / 1000
+  if (elapsed > b.timeLimit + 1) return
+  const correct = b.questions[q].answer === choice
+  const points = correct ? 500 + Math.round(500 * Math.max(0, 1 - elapsed / b.timeLimit)) : 0
+  b.answers.push({ playerId, q, choice, correct, points })
+  p.score += points
+  saveLocalBattle(b)
+}
+
+export async function battleControl(password, code, action) {
+  if (SERVER_MODE) return battleRpc('battle_control', { p_password: password, p_code: code, p_action: action })
+  const b = localBattle(code)
+  if (!b) throw battleError('no_battle')
+  if (action === 'end') b.state = 'end'
+  else if (b.state === 'question') b.state = 'reveal'
+  else if (b.state === 'lobby' || b.state === 'reveal') {
+    if (b.current + 1 >= b.questions.length) b.state = 'end'
+    else Object.assign(b, { state: 'question', current: b.current + 1, startedAt: Date.now() })
+  }
+  saveLocalBattle(b)
+}
+
+// 서버의 battle_state와 같은 모양으로 돌려줍니다.
+export async function battleState(code, playerId = null) {
+  if (SERVER_MODE) return battleRpc('battle_state', { p_code: code, p_player_id: playerId })
+  const b = localBattle(code)
+  if (!b) throw battleError('no_battle')
+  const q = b.current >= 0 ? b.questions[b.current] : null
+  const hide = b.state === 'question' ? b.current : -1
+  const scoreOf = (p) => p.score - (b.answers.find((a) => a.playerId === p.id && a.q === hide)?.points || 0)
+  const players = b.players.map((p) => ({ ...p, sc: scoreOf(p) }))
+  const leaders = [...players].sort((x, y) => y.sc - x.sc || x.joinedAt - y.joinedAt).slice(0, 10).map((p) => ({ name: p.name, score: p.sc }))
+  let me = null
+  const mp = players.find((p) => p.id === playerId)
+  if (mp) {
+    const mine = b.answers.filter((a) => a.playerId === playerId)
+    const cur = mine.find((a) => a.q === b.current)
+    me = {
+      name: mp.name,
+      score: mp.sc,
+      rank: players.filter((p) => p.sc > mp.sc).length + 1,
+      correct: mine.filter((a) => a.correct && a.q !== hide).length,
+      choice: cur ? cur.choice : null,
+      points: cur && cur.q !== hide ? cur.points : null,
+    }
+  }
+  const strip = q ? (({ answer, explanation, ...rest }) => rest)(q) : null
+  return {
+    code: b.code,
+    title: b.title,
+    state: b.state,
+    current: b.current,
+    total: b.questions.length,
+    time_limit: b.timeLimit,
+    remaining_ms: b.state === 'question' ? Math.max(0, Math.round(b.timeLimit * 1000 - (Date.now() - b.startedAt))) : null,
+    question: b.state === 'question' || b.state === 'reveal' ? strip : null,
+    reveal:
+      b.state === 'reveal'
+        ? { answer: q.answer, explanation: q.explanation, counts: q.choices.map((_, i) => b.answers.filter((a) => a.q === b.current && a.choice === i).length) }
+        : null,
+    players: b.players.length,
+    names: b.state === 'lobby' ? b.players.map((p) => p.name) : null,
+    answered: b.answers.filter((a) => a.q === b.current).length,
+    leaders,
+    me,
+  }
+}

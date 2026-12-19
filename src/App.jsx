@@ -11,6 +11,8 @@ import Ranking from './components/Ranking.jsx'
 import Badges from './components/Badges.jsx'
 import Toast from './components/Toast.jsx'
 import Teacher from './components/Teacher.jsx'
+import BattlePlay from './components/BattlePlay.jsx'
+import { recordBattle } from './lib/battle.js'
 import { UNITS } from './data/units/index.js'
 import { STAGES } from './data/config.js'
 import { getCurrent, setCurrent, getSetting, setSetting } from './lib/storage.js'
@@ -19,7 +21,7 @@ import { questionsFor, recordAnswer, recordStage, earnedBadges } from './lib/pro
 import { setSoundEnabled, play } from './lib/sound.js'
 
 // 화면(screen) 종류
-//   map | island | concept | quiz | result | wrongnote | ranking | badges
+//   map | island | concept | quiz | result | wrongnote | ranking | badges | battle
 export default function App() {
   const [mode, setMode] = useState(() => (location.hash === '#teacher' ? 'teacher' : 'student'))
   const [student, setStudent] = useState(null)
@@ -154,7 +156,7 @@ export default function App() {
 
   let body = null
   const s = screen
-  if (s.name === 'map') body = <WorldMap student={student} unlockAll={unlockAll} onOpenUnit={openUnit} />
+  if (s.name === 'map') body = <WorldMap student={student} unlockAll={unlockAll} onOpenUnit={openUnit} onBattle={() => setScreen({ name: 'battle' })} />
   else if (s.name === 'island')
     body = <IslandView student={student} unitIndex={s.unitIndex} unlockAll={unlockAll} onStart={(k) => startStage(s.unitIndex, k)} onBack={goMap} />
   else if (s.name === 'concept')
@@ -210,6 +212,17 @@ export default function App() {
   } else if (s.name === 'wrongnote') body = <WrongNote student={student} onStart={startWrongNote} onBack={goMap} />
   else if (s.name === 'ranking') body = <Ranking student={student} onBack={goMap} />
   else if (s.name === 'badges') body = <Badges student={student} onBack={goMap} />
+  else if (s.name === 'battle')
+    body = (
+      <BattlePlay
+        student={student}
+        onBack={goMap}
+        onFinish={(key, rank, correct) => {
+          const res = recordBattle(student, key, rank, correct)
+          if (res.bonus) update(res.student)
+        }}
+      />
+    )
 
   return (
     <div className="app">

@@ -17,6 +17,7 @@ import {
 import { summarize, earnedBadges, stageId, findQuestion, parseQuestionId } from '../lib/progress.js'
 import { correctAnswerText } from '../lib/grading.js'
 import RichText from './RichText.jsx'
+import BattleHost from './BattleHost.jsx'
 
 const STAGE_NAME = { check: '개념 확인', basic: '기초 연습', advanced: '실력 다지기', boss: '보스' }
 
@@ -547,6 +548,7 @@ export default function Teacher({ onExit }) {
   const [tab, setTab] = useState('progress')
   const [students, setStudents] = useState(null)
   const [error, setError] = useState('')
+  const [battle, setBattle] = useState(false)
 
   const loadClasses = async () => {
     const list = await listClasses()
@@ -582,11 +584,21 @@ export default function Teacher({ onExit }) {
     await loadStudents()
   }
 
+  if (battle && classes)
+    return (
+      <div className="teacher battle-mode">
+        <BattleHost classes={classes} defaultClassId={tab === 'classes' ? undefined : classId} password={password} onClose={() => setBattle(false)} />
+      </div>
+    )
+
   return (
     <div className="teacher">
       <header className="header">
         <span className="brand">👩‍🏫 선생님 화면{!SERVER_MODE && <small className="demo-tag">체험 모드</small>}</span>
         <div className="header-right">
+          <button className="icon-btn battle-btn" onClick={() => setBattle(true)} disabled={!classes}>
+            ⚔️<span className="hide-sm"> 퀴즈 대결</span>
+          </button>
           <button className="icon-btn" onClick={refresh} aria-label="새로 고침">
             🔄<span className="hide-sm"> 새로 고침</span>
           </button>

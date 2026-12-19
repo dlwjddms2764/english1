@@ -11,5 +11,7 @@ export const BADGES = [
   { id: 'solved-100', icon: '💯', name: '문제 해결사', desc: '서로 다른 문제 100개 맞히기', check: (s) => Object.keys(s.solved || {}).length >= 100 },
   { id: 'wrong-master', icon: '🎓', name: '오답 정복자', desc: '오답노트 문제 10개 졸업', check: (s) => (s.mastered || 0) >= 10 },
   { id: 'streak-3', icon: '📅', name: '꾸준함', desc: '3일 연속 학습', check: (s, h) => h.dayStreak >= 3 },
+  { id: 'battle-join', icon: '⚔️', name: '첫 대결', desc: '퀴즈 대결에 처음 참가', check: (s) => Object.keys(s.battles || {}).length >= 1 },
+  { id: 'battle-win', icon: '🏅', name: '대결 챔피언', desc: '퀴즈 대결 1등', check: (s) => Object.values(s.battles || {}).some((b) => b.rank === 1) },
   { id: 'points-1000', icon: '💎', name: '포인트 부자', desc: '포인트 1,000점', check: (s) => (s.points || 0) >= 1000 },
 ]
