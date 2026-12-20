@@ -47,7 +47,7 @@ export default function Login({ onLogin, onTeacher }) {
   return (
     <div className="login">
       <div className="login-card">
-        <Mascot mood="cheer" size={110} className="login-mascot" message={`안녕! 나는 선장 ${MASCOT_NAME}야. 같이 문법 섬을 정복하자!`} />
+        <Mascot mood="cheer" size={150} className="login-mascot" message={`안녕! 나는 ${MASCOT_NAME}이야. 요술봉 들고 같이 문법 섬으로 떠나자! ✨`} />
         <h1>중1 문법 어드벤처</h1>
         <Typewriter text="Fly me to the world!" />
 

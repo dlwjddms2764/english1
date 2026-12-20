@@ -38,7 +38,7 @@ export default function IslandView({ student, unitIndex, unlockAll, onStart, onB
           return (
             <li key={stage.key}>
               <button
-                className={'stage' + (open ? '' : ' locked') + (rec?.cleared ? ' cleared' : '') + (stage.key === 'boss' ? ' boss' : '')}
+                className={'stage st-' + stage.key + (open ? '' : ' locked') + (rec?.cleared ? ' cleared' : '') + (stage.key === 'boss' ? ' boss' : '')}
                 disabled={!open}
                 onClick={() => onStart(stage.key)}
               >
