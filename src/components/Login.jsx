@@ -3,6 +3,7 @@ import { listClasses, SERVER_MODE } from '../lib/api.js'
 import { listRecent, forgetRecent } from '../lib/storage.js'
 import Mascot, { MASCOT_NAME } from './Mascot.jsx'
 import Typewriter from './Typewriter.jsx'
+import { startMusic, stopMusic, isMusicOn, setMusicOn } from '../lib/music.js'
 
 export default function Login({ onLogin, onTeacher }) {
   const [classes, setClasses] = useState(null)
@@ -12,6 +13,17 @@ export default function Login({ onLogin, onTeacher }) {
   const [recent, setRecent] = useState(listRecent)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [music, setMusic] = useState(isMusicOn)
+
+  // 첫 화면에서는 배경 음악, 화면을 떠나면 천천히 꺼짐
+  useEffect(() => {
+    startMusic()
+    return () => stopMusic()
+  }, [])
+  const toggleMusic = () => {
+    setMusicOn(!music)
+    setMusic(!music)
+  }
 
   const load = () => {
     setLoadError('')
@@ -47,7 +59,17 @@ export default function Login({ onLogin, onTeacher }) {
   return (
     <div className="login">
       <div className="login-card">
-        <Mascot mood="cheer" size={150} className="login-mascot" message={`안녕! 나는 ${MASCOT_NAME}이야. 요술봉 들고 같이 문법 섬으로 떠나자! ✨`} />
+        <button
+          type="button"
+          className={'music-btn' + (music ? ' on' : '')}
+          onClick={toggleMusic}
+          aria-pressed={music}
+          aria-label={music ? '배경 음악 끄기' : '배경 음악 켜기'}
+          title={music ? '배경 음악 끄기' : '배경 음악 켜기'}
+        >
+          {music ? '🎵' : '🔇'}
+        </button>
+        <Mascot mood="cheer" size={150} className="login-mascot" message={`안녕! 나는 ${MASCOT_NAME}이야. 같이 반짝이는 문법 섬으로 떠나 볼까? ✨`} />
         <h1>중1 문법 어드벤처</h1>
         <Typewriter text="Fly me to the world!" />
 
