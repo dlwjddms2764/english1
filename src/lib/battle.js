@@ -7,6 +7,23 @@ export const BATTLE_BONUS = {
   rank: [50, 30, 20], // 1·2·3등 추가 보너스
 }
 
+// 팀전의 팀 이름과 색 (팀 번호 0~3)
+export const TEAMS = [
+  { name: '불꽃팀', emoji: '🔥', color: '#ff5b6e' },
+  { name: '파도팀', emoji: '🌊', color: '#3fa9f5' },
+  { name: '새싹팀', emoji: '🌱', color: '#34b86f' },
+  { name: '번개팀', emoji: '⚡', color: '#f2a900' },
+]
+export const teamLabel = (t) => (TEAMS[t] ? `${TEAMS[t].emoji} ${TEAMS[t].name}` : '')
+
+// 팀 점수를 높은 순서로 (같은 점수면 같은 등수)
+export function rankTeams(teamScores) {
+  const list = (teamScores || []).filter((t) => t.members > 0)
+  return list
+    .map((t) => ({ ...t, rank: list.filter((o) => o.score > t.score).length + 1 }))
+    .sort((a, b) => b.score - a.score || a.team - b.team)
+}
+
 // 고른 단원들의 객관식 문제 중에서 무작위로 count개를 뽑습니다.
 export function pickQuestions(unitIds, count) {
   const pool = availableQuestions(unitIds)
@@ -43,7 +60,8 @@ export function battleBonus(rank, correct) {
 }
 
 // 대결 결과를 학생 기록에 한 번만 반영합니다 (같은 대결 코드로 두 번 받지 않음).
-export function recordBattle(student, key, rank, correct) {
+// 팀전이면 rank는 우리 팀의 등수입니다.
+export function recordBattle(student, key, rank, correct, team = false) {
   if (student.battles?.[key]) return { student, bonus: 0 }
   const bonus = battleBonus(rank, correct)
   return {
@@ -51,7 +69,7 @@ export function recordBattle(student, key, rank, correct) {
     student: {
       ...student,
       points: (student.points || 0) + bonus,
-      battles: { ...(student.battles || {}), [key]: { rank, correct, bonus, at: Date.now() } },
+      battles: { ...(student.battles || {}), [key]: { rank, correct, bonus, at: Date.now(), ...(team ? { team: true } : {}) } },
     },
   }
 }

@@ -1,10 +1,10 @@
 // 퀴즈 대결: 학생 화면 (문제는 교실 TV에, 학생은 답 버튼만)
 import { useEffect, useRef, useState } from 'react'
 import { battleJoin, battleAnswer } from '../lib/api.js'
-import { battleBonus } from '../lib/battle.js'
+import { battleBonus, TEAMS, teamLabel } from '../lib/battle.js'
 import { play } from '../lib/sound.js'
 import { read, write } from '../lib/storage.js'
-import { usePoll, useCountdown, Podium, TILE_MARK } from './BattleHost.jsx'
+import { usePoll, useCountdown, Podium, TeamPodium, TeamBoard, TILE_MARK } from './BattleHost.jsx'
 import RichText from './RichText.jsx'
 import Mascot from './Mascot.jsx'
 
@@ -64,6 +64,10 @@ function Play({ join, student, onFinish, onBack }) {
   const finished = useRef(false)
 
   const me = s?.me
+  const teamMode = s?.teams > 0 && me?.team != null
+  const team = teamMode ? TEAMS[me.team] : null
+  // 팀전이면 등수는 우리 팀의 등수
+  const finalRank = teamMode ? me?.team_rank : me?.rank
   const myChoice = s ? (me?.choice ?? picked[s.current] ?? null) : null
 
   const answer = async (i) => {
@@ -91,7 +95,7 @@ function Play({ join, student, onFinish, onBack }) {
     if (s?.state !== 'end' || !me || finished.current) return
     finished.current = true
     play('clear')
-    onFinish(`${join.code}@${join.at}`, me.rank, me.correct)
+    onFinish(`${join.code}@${join.at}`, finalRank, me.correct, teamMode)
   }, [s])
 
   if (!s)
@@ -106,9 +110,12 @@ function Play({ join, student, onFinish, onBack }) {
 
   const n = s.question?.choices.length || 4
   return (
-    <div className="battle-play">
+    <div className="battle-play" style={team ? { '--team': team.color } : undefined}>
       <div className="bp-top">
-        <span>⚔️ {join.name}</span>
+        <span>
+          ⚔️ {join.name}
+          {team && <span className="bp-team">{teamLabel(me.team)}</span>}
+        </span>
         {s.state !== 'lobby' && s.state !== 'end' && (
           <span>
             {s.current + 1} / {s.total}
@@ -116,7 +123,7 @@ function Play({ join, student, onFinish, onBack }) {
         )}
         {me && s.state !== 'lobby' && (
           <span className="bp-score">
-            {me.score.toLocaleString()}점 · {me.rank}등
+            {me.score.toLocaleString()}점 · {teamMode ? `팀 ${me.team_rank}등` : `${me.rank}등`}
           </span>
         )}
       </div>
@@ -125,6 +132,14 @@ function Play({ join, student, onFinish, onBack }) {
       {s.state === 'lobby' && (
         <div className="card center bp-wait">
           <Mascot mood="cheer" message="입장 완료! 선생님이 시작할 때까지 기다려." size={100} />
+          {team && (
+            <p className="bp-myteam">
+              <span>
+                너는 <strong>{teamLabel(me.team)}</strong>!
+              </span>
+              <small>팀 점수는 팀원 점수의 평균이에요. 모두 힘을 모아요!</small>
+            </p>
+          )}
           <p className="big-msg">참가자 {s.players}명</p>
           <p className="muted">문제는 교실 화면에 나와요. 내 화면에서는 답 번호만 눌러요.</p>
         </div>
@@ -172,6 +187,7 @@ function Play({ join, student, onFinish, onBack }) {
           <p className="big-msg">
             지금 {me?.rank}등 · {me?.score.toLocaleString()}점
           </p>
+          {teamMode && <TeamBoard teamScores={s.team_scores} mine={me.team} />}
           <p className="muted">선생님이 다음 문제를 열 때까지 기다려요.</p>
         </div>
       )}
@@ -181,16 +197,30 @@ function Play({ join, student, onFinish, onBack }) {
           <h2>🏁 대결 끝!</h2>
           {me ? (
             <>
-              <p className="big-msg">
-                {me.rank <= 3 ? ['🥇', '🥈', '🥉'][me.rank - 1] : '🎉'} {me.rank}등 · {me.score.toLocaleString()}점
-              </p>
+              {teamMode ? (
+                <p className="big-msg">
+                  {finalRank <= 3 ? ['🥇', '🥈', '🥉'][finalRank - 1] : '🎉'} {teamLabel(me.team)} {finalRank}등!
+                  <br />
+                  <small>
+                    내 점수 {me.score.toLocaleString()}점 (개인 {me.rank}등)
+                  </small>
+                </p>
+              ) : (
+                <p className="big-msg">
+                  {me.rank <= 3 ? ['🥇', '🥈', '🥉'][me.rank - 1] : '🎉'} {me.rank}등 · {me.score.toLocaleString()}점
+                </p>
+              )}
               <p>
                 {s.total}문제 중 {me.correct}문제 정답
               </p>
-              <p className="bonus">⭐ 모험 포인트 +{battleBonus(me.rank, me.correct)} (반 랭킹에 반영)</p>
+              <p className="bonus">⭐ 모험 포인트 +{battleBonus(finalRank, me.correct)} (반 랭킹에 반영)</p>
             </>
           ) : null}
-          <Podium leaders={s.leaders || []} me={me?.name} />
+          {s.teams > 0 ? (
+            <TeamPodium teamScores={s.team_scores} leaders={s.leaders || []} mine={me?.team} me={me?.name} />
+          ) : (
+            <Podium leaders={s.leaders || []} me={me?.name} />
+          )}
           <button className="btn primary big" onClick={onBack}>
             지도로 돌아가기
           </button>

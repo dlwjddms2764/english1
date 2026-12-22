@@ -220,8 +220,8 @@ export default function App() {
       <BattlePlay
         student={student}
         onBack={goMap}
-        onFinish={(key, rank, correct) => {
-          const res = recordBattle(student, key, rank, correct)
+        onFinish={(key, rank, correct, team) => {
+          const res = recordBattle(student, key, rank, correct, team)
           if (res.bonus) update(res.student)
         }}
       />

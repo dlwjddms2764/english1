@@ -3452,3 +3452,240 @@ body::after {
   color: #fff;
   background: #ff5b6e;
 }
+
+/* ---------- 👥 퀴즈 대결 팀전 ---------- */
+.mode-picks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.mode-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  border: 2px solid var(--line);
+  background: #fff;
+  border-radius: 14px;
+  padding: 10px 14px;
+}
+.mode-pick strong {
+  font-size: 1.05rem;
+}
+.mode-pick small {
+  color: var(--muted);
+}
+.mode-pick.on {
+  border-color: #8b5cf6;
+  background: #f4edff;
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+}
+.team-count {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.team-count-btn {
+  border: 2px solid var(--line);
+  background: #fff;
+  border-radius: 12px;
+  padding: 6px 14px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.team-count-btn.on {
+  border-color: #8b5cf6;
+  background: #f4edff;
+}
+.team-dots {
+  font-size: 0.85rem;
+}
+.team-lobby {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  margin: 6px 0 12px;
+}
+.team-lobby.n2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+.team-lobby.n3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+.team-lobby.n4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+.team-col {
+  background: rgba(255, 255, 255, 0.92);
+  border: 3px solid var(--team);
+  border-radius: 18px;
+  padding: 10px 12px;
+  min-height: 120px;
+  color: var(--ink);
+}
+.team-col h4 {
+  margin: 0 0 8px;
+  color: var(--team);
+  font-size: 1.2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.team-col h4 span {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.team-col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.team-col li {
+  background: color-mix(in srgb, var(--team) 15%, white);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.team-board {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+.team-board li {
+  display: grid;
+  grid-template-columns: 2em minmax(7em, auto) 1fr auto;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 2px solid color-mix(in srgb, var(--team) 40%, white);
+  border-radius: 14px;
+  padding: 8px 12px;
+  color: var(--ink);
+}
+.team-board li.mine {
+  border-color: var(--team);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--team) 30%, transparent);
+}
+.tb-rank {
+  font-weight: 900;
+  font-size: 1.2rem;
+  color: var(--team);
+  text-align: center;
+}
+.tb-name {
+  font-weight: 800;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  text-align: left;
+}
+.tb-name small {
+  color: var(--muted);
+  font-weight: 600;
+}
+.tb-bar {
+  height: 14px;
+  background: #f1eaf7;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.tb-bar span {
+  display: block;
+  height: 100%;
+  background: var(--team);
+  border-radius: 999px;
+  transition: width 0.6s ease;
+}
+.tb-score {
+  font-variant-numeric: tabular-nums;
+}
+.team-winner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin: 6px auto 14px;
+  padding: 12px 28px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #fff, color-mix(in srgb, var(--team) 22%, white));
+  border: 4px solid var(--team);
+  color: var(--ink);
+}
+.tw-crown {
+  font-size: 2.2rem;
+}
+.tw-name {
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: var(--team);
+}
+.tw-score {
+  font-weight: 700;
+  color: var(--muted);
+}
+.team-mvp {
+  margin-top: 14px;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 16px;
+  padding: 10px 16px;
+  color: var(--ink);
+}
+.team-mvp h4 {
+  margin: 0 0 6px;
+}
+.team-mvp ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.team-mvp li.me {
+  font-weight: 900;
+  color: #8b5cf6;
+}
+.bp-team {
+  margin-left: 8px;
+  background: var(--team);
+  color: #fff;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+.bp-myteam {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 1.3rem;
+  margin: 6px 0;
+}
+.bp-myteam strong {
+  color: var(--team);
+  font-size: 1.6rem;
+}
+.bp-myteam small {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.bp-result .team-board {
+  margin: 10px 0;
+}
+@media (max-width: 700px) {
+  .team-lobby.n3,
+  .team-lobby.n4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

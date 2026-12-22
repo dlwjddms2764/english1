@@ -215,6 +215,8 @@ const BATTLE_MESSAGES = {
   no_battle: '그런 입장 코드가 없어요. 숫자 4자리를 다시 확인해 주세요.',
   battle_ended: '이미 끝난 대결이에요.',
   other_class: '다른 반의 대결이에요.',
+  bad_teams: '팀 수는 2~4팀으로 골라 주세요.',
+  need_update: '팀전을 쓰려면 Supabase SQL Editor에서 supabase/team-battle.sql을 한 번 실행해 주세요.',
 }
 
 const battleError = (code) => new ApiError(code, BATTLE_MESSAGES[code] || MESSAGES[code] || '오류가 났어요.')
@@ -230,15 +232,25 @@ async function battleRpc(fn, args) {
 const localBattle = (code) => read(`battle:${code}`, null)
 const saveLocalBattle = (b) => write(`battle:${b.code}`, b)
 
-export async function battleCreate(password, { classId, title, questions, timeLimit }) {
+// teams: 0 = 개인전, 2~4 = 팀전
+export async function battleCreate(password, { classId, title, questions, timeLimit, teams = 0 }) {
   if (SERVER_MODE) {
-    return battleRpc('battle_create', { p_password: password, p_class_id: classId, p_title: title, p_questions: questions, p_time_limit: timeLimit })
+    const args = { p_password: password, p_class_id: classId, p_title: title, p_questions: questions, p_time_limit: timeLimit }
+    // 개인전은 예전 서버에서도 되도록 팀 수를 팀전일 때만 보냅니다.
+    if (teams) args.p_teams = teams
+    try {
+      return await battleRpc('battle_create', args)
+    } catch (e) {
+      if (teams && /could not find the function/i.test(e.code || '')) throw battleError('need_update')
+      throw e
+    }
   }
+  if (![0, 2, 3, 4].includes(teams)) throw battleError('bad_teams')
   await teacherCheck(password)
   let code
   do code = String(Math.floor(Math.random() * 10000)).padStart(4, '0')
   while (localBattle(code))
-  saveLocalBattle({ code, classId, title, questions, timeLimit, state: 'lobby', current: -1, startedAt: 0, players: [], answers: [] })
+  saveLocalBattle({ code, classId, title, questions, timeLimit, teams, state: 'lobby', current: -1, startedAt: 0, players: [], answers: [] })
   return code
 }
 
@@ -251,11 +263,17 @@ export async function battleJoin(code, cls, name) {
   const display = b.classId == null ? `${cls.name} ${name}` : name
   let p = b.players.find((x) => x.name === display)
   if (!p) {
-    p = { id: `p${Date.now()}${Math.random().toString(36).slice(2, 6)}`, name: display, score: 0, joinedAt: Date.now() }
+    let team = null
+    if (b.teams) {
+      const size = (t) => b.players.filter((x) => x.team === t).length
+      const order = Array.from({ length: b.teams }, (_, t) => t).sort((x, y) => size(x) - size(y) || Math.random() - 0.5)
+      team = order[0]
+    }
+    p = { id: `p${Date.now()}${Math.random().toString(36).slice(2, 6)}`, name: display, score: 0, joinedAt: Date.now(), team }
     b.players.push(p)
     saveLocalBattle(b)
   }
-  return { player_id: p.id, name: p.name }
+  return { player_id: p.id, name: p.name, team: p.team ?? null }
 }
 
 export async function battleAnswer(code, playerId, q, choice) {
@@ -278,7 +296,12 @@ export async function battleControl(password, code, action) {
   const b = localBattle(code)
   if (!b) throw battleError('no_battle')
   if (action === 'end') b.state = 'end'
-  else if (b.state === 'question') b.state = 'reveal'
+  else if (action === 'shuffle') {
+    if (b.state === 'lobby' && b.teams) {
+      const ids = b.players.map((p) => p.id).sort(() => Math.random() - 0.5)
+      b.players.forEach((p) => (p.team = ids.indexOf(p.id) % b.teams))
+    }
+  } else if (b.state === 'question') b.state = 'reveal'
   else if (b.state === 'lobby' || b.state === 'reveal') {
     if (b.current + 1 >= b.questions.length) b.state = 'end'
     else Object.assign(b, { state: 'question', current: b.current + 1, startedAt: Date.now() })
@@ -295,7 +318,20 @@ export async function battleState(code, playerId = null) {
   const hide = b.state === 'question' ? b.current : -1
   const scoreOf = (p) => p.score - (b.answers.find((a) => a.playerId === p.id && a.q === hide)?.points || 0)
   const players = b.players.map((p) => ({ ...p, sc: scoreOf(p) }))
-  const leaders = [...players].sort((x, y) => y.sc - x.sc || x.joinedAt - y.joinedAt).slice(0, 10).map((p) => ({ name: p.name, score: p.sc }))
+  const leaders = [...players].sort((x, y) => y.sc - x.sc || x.joinedAt - y.joinedAt).slice(0, 10).map((p) => ({ name: p.name, score: p.sc, team: p.team ?? null }))
+  const teams = b.teams || 0
+  const teamScores = teams
+    ? Array.from({ length: teams }, (_, t) => {
+        const ms = players.filter((p) => p.team === t)
+        const ids = new Set(ms.map((p) => p.id))
+        return {
+          team: t,
+          members: ms.length,
+          score: ms.length ? Math.round(ms.reduce((a, p) => a + p.sc, 0) / ms.length) : 0,
+          correct: b.answers.filter((a) => ids.has(a.playerId) && a.correct && a.q !== hide).length,
+        }
+      })
+    : null
   let me = null
   const mp = players.find((p) => p.id === playerId)
   if (mp) {
@@ -308,6 +344,11 @@ export async function battleState(code, playerId = null) {
       correct: mine.filter((a) => a.correct && a.q !== hide).length,
       choice: cur ? cur.choice : null,
       points: cur && cur.q !== hide ? cur.points : null,
+      team: mp.team ?? null,
+    }
+    if (teamScores && mp.team != null) {
+      const my = teamScores[mp.team].score
+      me.team_rank = teamScores.filter((t) => t.members > 0 && t.score > my).length + 1
     }
   }
   const strip = q ? (({ answer, explanation, ...rest }) => rest)(q) : null
@@ -326,6 +367,9 @@ export async function battleState(code, playerId = null) {
         : null,
     players: b.players.length,
     names: b.state === 'lobby' ? b.players.map((p) => p.name) : null,
+    roster: b.state === 'lobby' && teams ? b.players.map((p) => ({ name: p.name, team: p.team })) : null,
+    teams,
+    team_scores: teamScores,
     answered: b.answers.filter((a) => a.q === b.current).length,
     leaders,
     me,

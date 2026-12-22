@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { UNITS } from '../data/units/index.js'
 import { battleCreate, battleState, battleControl, SERVER_MODE } from '../lib/api.js'
-import { availableQuestions, pickQuestions, BATTLE_BONUS } from '../lib/battle.js'
+import { availableQuestions, pickQuestions, BATTLE_BONUS, TEAMS, teamLabel, rankTeams } from '../lib/battle.js'
 import { play } from '../lib/sound.js'
 import RichText from './RichText.jsx'
 import Mascot from './Mascot.jsx'
@@ -62,6 +62,7 @@ function Setup({ classes, defaultClassId, password, onCreated, onClose }) {
   const [units, setUnits] = useState([UNITS[0]?.id])
   const [count, setCount] = useState(10)
   const [time, setTime] = useState(20)
+  const [teams, setTeams] = useState(0) // 0 = 개인전
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const pool = availableQuestions(units).length
@@ -74,8 +75,8 @@ function Setup({ classes, defaultClassId, password, onCreated, onClose }) {
     try {
       const qs = pickQuestions(units, count)
       const cls = classes.find((c) => c.id === classId)
-      const title = `${units.length === 1 ? `${units[0]}단원` : `${units.join('·')}단원`} 퀴즈 대결`
-      const code = await battleCreate(password, { classId: cls ? cls.id : null, title, questions: qs, timeLimit: time })
+      const title = `${units.length === 1 ? `${units[0]}단원` : `${units.join('·')}단원`} ${teams ? '팀' : '퀴즈'} 대결`
+      const code = await battleCreate(password, { classId: cls ? cls.id : null, title, questions: qs, timeLimit: time, teams })
       onCreated(code)
     } catch (e) {
       setError(e.message)
@@ -97,6 +98,31 @@ function Setup({ classes, defaultClassId, password, onCreated, onClose }) {
           </option>
         ))}
       </select>
+      <p className="label">대결 방식</p>
+      <div className="mode-picks" role="radiogroup" aria-label="대결 방식">
+        <button type="button" role="radio" aria-checked={!teams} className={'mode-pick' + (!teams ? ' on' : '')} onClick={() => setTeams(0)}>
+          <strong>👤 개인전</strong>
+          <small>한 사람 한 사람이 순위를 겨뤄요</small>
+        </button>
+        <button type="button" role="radio" aria-checked={!!teams} className={'mode-pick' + (teams ? ' on' : '')} onClick={() => setTeams(teams || 2)}>
+          <strong>👥 팀전</strong>
+          <small>들어온 순서대로 팀이 자동으로 나뉘어요</small>
+        </button>
+      </div>
+      {teams > 0 && (
+        <div className="team-count">
+          {[2, 3, 4].map((n) => (
+            <button key={n} type="button" className={'team-count-btn' + (teams === n ? ' on' : '')} onClick={() => setTeams(n)} aria-pressed={teams === n}>
+              {n}팀
+              <span className="team-dots">
+                {TEAMS.slice(0, n).map((t) => (
+                  <span key={t.name}>{t.emoji}</span>
+                ))}
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
       <p className="label">단원 (여러 개 고를 수 있어요)</p>
       <div className="unit-picks">
         {UNITS.map((u) => (
@@ -131,7 +157,16 @@ function Setup({ classes, defaultClassId, password, onCreated, onClose }) {
       <p className="muted">
         고른 단원의 객관식 문제 {pool}개 중에서 {Math.min(count, pool)}문제를 무작위로 내요. 빨리 맞힐수록 점수가 높아요(500~1000점).
         <br />
-        끝나면 맞힌 문제마다 {BATTLE_BONUS.perCorrect}⭐, 1·2·3등은 {BATTLE_BONUS.rank.join('·')}⭐을 더 받아 반별 랭킹에 반영돼요.
+        {teams ? (
+          <>
+            팀 점수는 팀원 점수의 <strong>평균</strong>이라 인원이 달라도 공평해요. 끝나면 맞힌 문제마다 {BATTLE_BONUS.perCorrect}⭐, 1·2·3등 팀은 팀원 모두{' '}
+            {BATTLE_BONUS.rank.join('·')}⭐을 더 받아요.
+          </>
+        ) : (
+          <>
+            끝나면 맞힌 문제마다 {BATTLE_BONUS.perCorrect}⭐, 1·2·3등은 {BATTLE_BONUS.rank.join('·')}⭐을 더 받아 반별 랭킹에 반영돼요.
+          </>
+        )}
       </p>
       {!SERVER_MODE && <p className="note">체험 모드: 같은 브라우저의 다른 탭에서 학생 화면을 열어 참가해 볼 수 있어요.</p>}
       {error && <p className="error-text">{error}</p>}
@@ -238,11 +273,36 @@ function Stage({ code, password, onClose }) {
           <p className="bh-count">
             참가자 <strong>{s.players}</strong>명
           </p>
-          <ul className="bh-names">
-            {(s.names || []).map((n) => (
-              <li key={n}>{n}</li>
-            ))}
-          </ul>
+          {s.teams > 0 ? (
+            <>
+              <div className={'team-lobby n' + s.teams}>
+                {TEAMS.slice(0, s.teams).map((t, i) => {
+                  const members = (s.roster || []).filter((r) => r.team === i)
+                  return (
+                    <div key={t.name} className="team-col" style={{ '--team': t.color }}>
+                      <h4>
+                        {teamLabel(i)} <span>{members.length}명</span>
+                      </h4>
+                      <ul>
+                        {members.map((m) => (
+                          <li key={m.name}>{m.name}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )
+                })}
+              </div>
+              <button className="btn small" disabled={busy || s.players < 2} onClick={() => control('shuffle')}>
+                🔀 팀 다시 섞기
+              </button>
+            </>
+          ) : (
+            <ul className="bh-names">
+              {(s.names || []).map((n) => (
+                <li key={n}>{n}</li>
+              ))}
+            </ul>
+          )}
           <button className="btn primary big bh-start" disabled={!s.players || busy} onClick={() => control('next')}>
             {s.players ? '시작하기 🚀' : '참가자를 기다리는 중…'}
           </button>
@@ -302,13 +362,17 @@ function Stage({ code, password, onClose }) {
               <p className="bh-explain">
                 💡 <RichText text={s.reveal.explanation} />
               </p>
-              <ol className="bh-leaders">
-                {(s.leaders || []).slice(0, 5).map((l, i) => (
-                  <li key={l.name}>
-                    <span>{i + 1}</span> {l.name} <strong>{l.score.toLocaleString()}</strong>
-                  </li>
-                ))}
-              </ol>
+              {s.teams > 0 ? (
+                <TeamBoard teamScores={s.team_scores} />
+              ) : (
+                <ol className="bh-leaders">
+                  {(s.leaders || []).slice(0, 5).map((l, i) => (
+                    <li key={l.name}>
+                      <span>{i + 1}</span> {l.name} <strong>{l.score.toLocaleString()}</strong>
+                    </li>
+                  ))}
+                </ol>
+              )}
               <button className="btn primary big" disabled={busy} onClick={() => control('next')}>
                 {s.current + 1 >= s.total ? '🏆 최종 결과 보기' : '다음 문제 →'}
               </button>
@@ -322,7 +386,7 @@ function Stage({ code, password, onClose }) {
         </div>
       )}
 
-      {s.state === 'end' && <Podium leaders={s.leaders || []} />}
+      {s.state === 'end' && (s.teams > 0 ? <TeamPodium teamScores={s.team_scores} leaders={s.leaders || []} /> : <Podium leaders={s.leaders || []} />)}
     </div>
   )
 }
@@ -350,6 +414,61 @@ export function Podium({ leaders, me }) {
             </li>
           ))}
         </ol>
+      )}
+    </div>
+  )
+}
+
+/* ---------- 팀전: 팀 점수 막대 ---------- */
+export function TeamBoard({ teamScores, mine = null }) {
+  const list = rankTeams(teamScores)
+  const max = Math.max(1, ...list.map((t) => t.score))
+  return (
+    <ol className="team-board">
+      {list.map((t) => (
+        <li key={t.team} className={mine === t.team ? 'mine' : ''} style={{ '--team': TEAMS[t.team].color }}>
+          <span className="tb-rank">{t.rank}</span>
+          <span className="tb-name">
+            {teamLabel(t.team)}
+            <small>{t.members}명</small>
+          </span>
+          <span className="tb-bar">
+            <span style={{ width: `${(t.score / max) * 100}%` }} />
+          </span>
+          <strong className="tb-score">{t.score.toLocaleString()}</strong>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+/* ---------- 팀전: 최종 결과 ---------- */
+export function TeamPodium({ teamScores, leaders, mine = null, me = null }) {
+  const list = rankTeams(teamScores)
+  const win = list[0]
+  const mvp = leaders.slice(0, 3)
+  return (
+    <div className="podium-wrap">
+      <Mascot mood="cheer" size={110} message={win ? `${teamLabel(win.team)} 우승! 모두 정말 잘했어!` : '모두 멋졌어!'} className="podium-mascot" />
+      {win && (
+        <div className="team-winner" style={{ '--team': TEAMS[win.team].color }}>
+          <span className="tw-crown">👑</span>
+          <span className="tw-name">{teamLabel(win.team)}</span>
+          <span className="tw-score">평균 {win.score.toLocaleString()}점</span>
+        </div>
+      )}
+      <TeamBoard teamScores={teamScores} mine={mine} />
+      {mvp.length > 0 && (
+        <div className="team-mvp">
+          <h4>⭐ 개인 MVP</h4>
+          <ol>
+            {mvp.map((l, i) => (
+              <li key={l.name} className={me === l.name ? 'me' : ''}>
+                {['🥇', '🥈', '🥉'][i]} {l.name} <small>{l.team != null ? TEAMS[l.team]?.emoji : ''}</small> <strong>{l.score.toLocaleString()}</strong>
+              </li>
+            ))}
+          </ol>
+        </div>
       )}
     </div>
   )
