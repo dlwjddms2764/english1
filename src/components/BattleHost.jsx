@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { UNITS } from '../data/units/index.js'
 import { battleCreate, battleState, battleControl, SERVER_MODE } from '../lib/api.js'
-import { availableQuestions, pickQuestions, BATTLE_BONUS, TEAMS, teamLabel, rankTeams } from '../lib/battle.js'
+import { availableQuestions, pickQuestions, BATTLE_BONUS, TEAMS, teamLabel, rankTeams, TEAM_NAME_MAX } from '../lib/battle.js'
 import { play } from '../lib/sound.js'
 import RichText from './RichText.jsx'
 import Mascot from './Mascot.jsx'
@@ -63,6 +63,7 @@ function Setup({ classes, defaultClassId, password, onCreated, onClose }) {
   const [count, setCount] = useState(10)
   const [time, setTime] = useState(20)
   const [teams, setTeams] = useState(0) // 0 = 개인전
+  const [teamNames, setTeamNames] = useState(['', '', '', ''])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const pool = availableQuestions(units).length
@@ -76,7 +77,7 @@ function Setup({ classes, defaultClassId, password, onCreated, onClose }) {
       const qs = pickQuestions(units, count)
       const cls = classes.find((c) => c.id === classId)
       const title = `${units.length === 1 ? `${units[0]}단원` : `${units.join('·')}단원`} ${teams ? '팀' : '퀴즈'} 대결`
-      const code = await battleCreate(password, { classId: cls ? cls.id : null, title, questions: qs, timeLimit: time, teams })
+      const code = await battleCreate(password, { classId: cls ? cls.id : null, title, questions: qs, timeLimit: time, teams, teamNames: teams ? teamNames.slice(0, teams).map((n) => n.trim()) : null })
       onCreated(code)
     } catch (e) {
       setError(e.message)
@@ -121,6 +122,25 @@ function Setup({ classes, defaultClassId, password, onCreated, onClose }) {
               </span>
             </button>
           ))}
+        </div>
+      )}
+      {teams > 0 && (
+        <div className="team-names">
+          <p className="label">팀 이름 (비워 두면 기본 이름, {TEAM_NAME_MAX}자까지)</p>
+          <div className={'team-name-inputs n' + teams}>
+            {TEAMS.slice(0, teams).map((t, i) => (
+              <label key={t.name} className="team-name-input" style={{ '--team': t.color }}>
+                <span aria-hidden="true">{t.emoji}</span>
+                <input
+                  value={teamNames[i]}
+                  maxLength={TEAM_NAME_MAX}
+                  placeholder={t.name}
+                  aria-label={`${i + 1}번 팀 이름`}
+                  onChange={(e) => setTeamNames((ns) => ns.map((n, k) => (k === i ? e.target.value : n)))}
+                />
+              </label>
+            ))}
+          </div>
         </div>
       )}
       <p className="label">단원 (여러 개 고를 수 있어요)</p>
@@ -281,7 +301,7 @@ function Stage({ code, password, onClose }) {
                   return (
                     <div key={t.name} className="team-col" style={{ '--team': t.color }}>
                       <h4>
-                        {teamLabel(i)} <span>{members.length}명</span>
+                        {teamLabel(i, s.team_names)} <span>{members.length}명</span>
                       </h4>
                       <ul>
                         {members.map((m) => (
@@ -363,7 +383,7 @@ function Stage({ code, password, onClose }) {
                 💡 <RichText text={s.reveal.explanation} />
               </p>
               {s.teams > 0 ? (
-                <TeamBoard teamScores={s.team_scores} />
+                <TeamBoard teamScores={s.team_scores} names={s.team_names} />
               ) : (
                 <ol className="bh-leaders">
                   {(s.leaders || []).slice(0, 5).map((l, i) => (
@@ -386,7 +406,7 @@ function Stage({ code, password, onClose }) {
         </div>
       )}
 
-      {s.state === 'end' && (s.teams > 0 ? <TeamPodium teamScores={s.team_scores} leaders={s.leaders || []} /> : <Podium leaders={s.leaders || []} />)}
+      {s.state === 'end' && (s.teams > 0 ? <TeamPodium teamScores={s.team_scores} names={s.team_names} leaders={s.leaders || []} /> : <Podium leaders={s.leaders || []} />)}
     </div>
   )
 }
@@ -420,7 +440,7 @@ export function Podium({ leaders, me }) {
 }
 
 /* ---------- 팀전: 팀 점수 막대 ---------- */
-export function TeamBoard({ teamScores, mine = null }) {
+export function TeamBoard({ teamScores, names = null, mine = null }) {
   const list = rankTeams(teamScores)
   const max = Math.max(1, ...list.map((t) => t.score))
   return (
@@ -429,7 +449,7 @@ export function TeamBoard({ teamScores, mine = null }) {
         <li key={t.team} className={mine === t.team ? 'mine' : ''} style={{ '--team': TEAMS[t.team].color }}>
           <span className="tb-rank">{t.rank}</span>
           <span className="tb-name">
-            {teamLabel(t.team)}
+            {teamLabel(t.team, names)}
             <small>{t.members}명</small>
           </span>
           <span className="tb-bar">
@@ -443,21 +463,21 @@ export function TeamBoard({ teamScores, mine = null }) {
 }
 
 /* ---------- 팀전: 최종 결과 ---------- */
-export function TeamPodium({ teamScores, leaders, mine = null, me = null }) {
+export function TeamPodium({ teamScores, names = null, leaders, mine = null, me = null }) {
   const list = rankTeams(teamScores)
   const win = list[0]
   const mvp = leaders.slice(0, 3)
   return (
     <div className="podium-wrap">
-      <Mascot mood="cheer" size={110} message={win ? `${teamLabel(win.team)} 우승! 모두 정말 잘했어!` : '모두 멋졌어!'} className="podium-mascot" />
+      <Mascot mood="cheer" size={110} message={win ? `${teamLabel(win.team, names)} 우승! 모두 정말 잘했어!` : '모두 멋졌어!'} className="podium-mascot" />
       {win && (
         <div className="team-winner" style={{ '--team': TEAMS[win.team].color }}>
           <span className="tw-crown">👑</span>
-          <span className="tw-name">{teamLabel(win.team)}</span>
+          <span className="tw-name">{teamLabel(win.team, names)}</span>
           <span className="tw-score">평균 {win.score.toLocaleString()}점</span>
         </div>
       )}
-      <TeamBoard teamScores={teamScores} mine={mine} />
+      <TeamBoard teamScores={teamScores} names={names} mine={mine} />
       {mvp.length > 0 && (
         <div className="team-mvp">
           <h4>⭐ 개인 MVP</h4>

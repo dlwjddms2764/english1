@@ -14,7 +14,10 @@ export const TEAMS = [
   { name: '새싹팀', emoji: '🌱', color: '#34b86f' },
   { name: '번개팀', emoji: '⚡', color: '#f2a900' },
 ]
-export const teamLabel = (t) => (TEAMS[t] ? `${TEAMS[t].emoji} ${TEAMS[t].name}` : '')
+export const TEAM_NAME_MAX = 10
+// 선생님이 지은 팀 이름(names)이 있으면 그것을, 없으면 기본 이름을 씁니다.
+export const teamName = (t, names) => (names?.[t] || '').trim() || TEAMS[t]?.name || ''
+export const teamLabel = (t, names) => (TEAMS[t] ? `${TEAMS[t].emoji} ${teamName(t, names)}` : '')
 
 // 팀 점수를 높은 순서로 (같은 점수면 같은 등수)
 export function rankTeams(teamScores) {

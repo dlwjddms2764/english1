@@ -114,7 +114,7 @@ function Play({ join, student, onFinish, onBack }) {
       <div className="bp-top">
         <span>
           ⚔️ {join.name}
-          {team && <span className="bp-team">{teamLabel(me.team)}</span>}
+          {team && <span className="bp-team">{teamLabel(me.team, s.team_names)}</span>}
         </span>
         {s.state !== 'lobby' && s.state !== 'end' && (
           <span>
@@ -135,7 +135,7 @@ function Play({ join, student, onFinish, onBack }) {
           {team && (
             <p className="bp-myteam">
               <span>
-                너는 <strong>{teamLabel(me.team)}</strong>!
+                너는 <strong>{teamLabel(me.team, s.team_names)}</strong>!
               </span>
               <small>팀 점수는 팀원 점수의 평균이에요. 모두 힘을 모아요!</small>
             </p>
@@ -187,7 +187,7 @@ function Play({ join, student, onFinish, onBack }) {
           <p className="big-msg">
             지금 {me?.rank}등 · {me?.score.toLocaleString()}점
           </p>
-          {teamMode && <TeamBoard teamScores={s.team_scores} mine={me.team} />}
+          {teamMode && <TeamBoard teamScores={s.team_scores} names={s.team_names} mine={me.team} />}
           <p className="muted">선생님이 다음 문제를 열 때까지 기다려요.</p>
         </div>
       )}
@@ -199,7 +199,7 @@ function Play({ join, student, onFinish, onBack }) {
             <>
               {teamMode ? (
                 <p className="big-msg">
-                  {finalRank <= 3 ? ['🥇', '🥈', '🥉'][finalRank - 1] : '🎉'} {teamLabel(me.team)} {finalRank}등!
+                  {finalRank <= 3 ? ['🥇', '🥈', '🥉'][finalRank - 1] : '🎉'} {teamLabel(me.team, s.team_names)} {finalRank}등!
                   <br />
                   <small>
                     내 점수 {me.score.toLocaleString()}점 (개인 {me.rank}등)
@@ -217,7 +217,7 @@ function Play({ join, student, onFinish, onBack }) {
             </>
           ) : null}
           {s.teams > 0 ? (
-            <TeamPodium teamScores={s.team_scores} leaders={s.leaders || []} mine={me?.team} me={me?.name} />
+            <TeamPodium teamScores={s.team_scores} names={s.team_names} leaders={s.leaders || []} mine={me?.team} me={me?.name} />
           ) : (
             <Podium leaders={s.leaders || []} me={me?.name} />
           )}

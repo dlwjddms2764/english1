@@ -3689,3 +3689,39 @@ body::after {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+.team-names {
+  margin-top: 4px;
+}
+.team-name-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.team-name-input {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 2px solid color-mix(in srgb, var(--team) 55%, white);
+  border-radius: 12px;
+  padding: 4px 10px;
+  background: #fff;
+}
+.team-name-input:focus-within {
+  border-color: var(--team);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--team) 25%, transparent);
+}
+.team-name-input input {
+  border: none;
+  outline: none;
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-weight: 700;
+  padding: 6px 0;
+  background: transparent;
+  color: var(--team);
+}
+.team-name-input input::placeholder {
+  color: #b6a9c4;
+  font-weight: 600;
+}

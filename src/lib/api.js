@@ -233,11 +233,12 @@ const localBattle = (code) => read(`battle:${code}`, null)
 const saveLocalBattle = (b) => write(`battle:${b.code}`, b)
 
 // teams: 0 = 개인전, 2~4 = 팀전
-export async function battleCreate(password, { classId, title, questions, timeLimit, teams = 0 }) {
+export async function battleCreate(password, { classId, title, questions, timeLimit, teams = 0, teamNames = null }) {
   if (SERVER_MODE) {
     const args = { p_password: password, p_class_id: classId, p_title: title, p_questions: questions, p_time_limit: timeLimit }
     // 개인전은 예전 서버에서도 되도록 팀 수를 팀전일 때만 보냅니다.
     if (teams) args.p_teams = teams
+    if (teams && teamNames) args.p_team_names = teamNames
     try {
       return await battleRpc('battle_create', args)
     } catch (e) {
@@ -250,7 +251,8 @@ export async function battleCreate(password, { classId, title, questions, timeLi
   let code
   do code = String(Math.floor(Math.random() * 10000)).padStart(4, '0')
   while (localBattle(code))
-  saveLocalBattle({ code, classId, title, questions, timeLimit, teams, state: 'lobby', current: -1, startedAt: 0, players: [], answers: [] })
+  const names = teams && teamNames ? teamNames.slice(0, 4).map((n) => String(n).trim().slice(0, 10)) : null
+  saveLocalBattle({ code, classId, title, questions, timeLimit, teams, teamNames: names, state: 'lobby', current: -1, startedAt: 0, players: [], answers: [] })
   return code
 }
 
@@ -369,6 +371,7 @@ export async function battleState(code, playerId = null) {
     names: b.state === 'lobby' ? b.players.map((p) => p.name) : null,
     roster: b.state === 'lobby' && teams ? b.players.map((p) => ({ name: p.name, team: p.team })) : null,
     teams,
+    team_names: b.teamNames || null,
     team_scores: teamScores,
     answered: b.answers.filter((a) => a.q === b.current).length,
     leaders,

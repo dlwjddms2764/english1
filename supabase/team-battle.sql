@@ -7,27 +7,35 @@
 -- teams: 0 = 개인전, 2~4 = 팀 수 / team: 참가자의 팀 번호(0부터)
 alter table public.battles add column if not exists teams int not null default 0;
 alter table public.battle_players add column if not exists team int;
+-- team_names: 선생님이 지은 팀 이름 (비어 있으면 기본 이름)
+alter table public.battles add column if not exists team_names jsonb;
 
 -- 예전(팀 없는) 대결 만들기 함수는 지우고 새로 만듭니다.
 drop function if exists public.battle_create(text, bigint, text, jsonb, int);
+drop function if exists public.battle_create(text, bigint, text, jsonb, int, int);
 
 -- 대결 만들기 (교사): 입장 코드 4자리를 돌려줍니다.
-create or replace function public.battle_create(p_password text, p_class_id bigint, p_title text, p_questions jsonb, p_time_limit int, p_teams int default 0)
+create or replace function public.battle_create(p_password text, p_class_id bigint, p_title text, p_questions jsonb, p_time_limit int, p_teams int default 0, p_team_names jsonb default null)
 returns text language plpgsql security definer set search_path = public, extensions as $$
-declare v_code text;
+declare v_code text; v_names jsonb;
 begin
   perform _check_teacher(p_password);
   if jsonb_typeof(p_questions) <> 'array' or jsonb_array_length(p_questions) not between 1 and 30 then
     raise exception 'bad_questions';
   end if;
   if p_teams is null or p_teams not in (0, 2, 3, 4) then raise exception 'bad_teams'; end if;
+  if p_teams > 0 and p_team_names is not null then
+    if jsonb_typeof(p_team_names) <> 'array' or jsonb_array_length(p_team_names) > 4 then raise exception 'bad_teams'; end if;
+    -- 팀 이름은 앞뒤 빈칸을 빼고 10자까지
+    select jsonb_agg(left(btrim(e), 10) order by n) into v_names from jsonb_array_elements_text(p_team_names) with ordinality as t(e, n);
+  end if;
   delete from battles where created_at < now() - interval '1 day';
   loop
     v_code := lpad(floor(random() * 10000)::int::text, 4, '0');
     exit when not exists (select 1 from battles where code = v_code);
   end loop;
-  insert into battles (code, class_id, title, questions, time_limit, teams)
-    values (v_code, p_class_id, left(coalesce(p_title, ''), 60), p_questions, p_time_limit, p_teams);
+  insert into battles (code, class_id, title, questions, time_limit, teams, team_names)
+    values (v_code, p_class_id, left(coalesce(p_title, ''), 60), p_questions, p_time_limit, p_teams, v_names);
   return v_code;
 end $$;
 
@@ -149,6 +157,7 @@ begin
     'names', case when b.state = 'lobby' then (select json_agg(name order by joined_at) from battle_players where code = p_code) end,
     'roster', case when b.state = 'lobby' and b.teams > 0 then (select json_agg(json_build_object('name', name, 'team', team) order by joined_at) from battle_players where code = p_code) end,
     'teams', b.teams,
+    'team_names', b.team_names,
     'team_scores', v_teams,
     'answered', (select count(*) from battle_answers a where a.code = p_code and a.q = b.current),
     'leaders', (select json_agg(json_build_object('name', name, 'score', sc, 'team', team) order by sc desc, joined_at)
@@ -158,7 +167,7 @@ begin
     'me', v_me);
 end $$;
 
-grant execute on function public.battle_create(text, bigint, text, jsonb, int, int), public.battle_join(text, bigint, text),
+grant execute on function public.battle_create(text, bigint, text, jsonb, int, int, jsonb), public.battle_join(text, bigint, text),
   public.battle_answer(text, uuid, int, int), public.battle_control(text, text, text), public.battle_state(text, uuid)
   to anon, authenticated;
 
