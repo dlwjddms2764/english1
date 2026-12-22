@@ -12,6 +12,8 @@ import Badges from './components/Badges.jsx'
 import Toast from './components/Toast.jsx'
 import Teacher from './components/Teacher.jsx'
 import BattlePlay from './components/BattlePlay.jsx'
+import BonusGames from './components/BonusGames.jsx'
+import { gameInfo } from './lib/games.js'
 import { recordBattle } from './lib/battle.js'
 import { UNITS } from './data/units/index.js'
 import { STAGES } from './data/config.js'
@@ -21,7 +23,7 @@ import { questionsFor, recordAnswer, recordStage, earnedBadges } from './lib/pro
 import { setSoundEnabled, play } from './lib/sound.js'
 
 // 화면(screen) 종류
-//   map | island | concept | quiz | result | wrongnote | ranking | badges | battle
+//   map | island | concept | quiz | result | wrongnote | ranking | badges | battle | games
 export default function App() {
   const [mode, setMode] = useState(() => (location.hash === '#teacher' ? 'teacher' : 'student'))
   const [student, setStudent] = useState(null)
@@ -156,7 +158,7 @@ export default function App() {
 
   let body = null
   const s = screen
-  if (s.name === 'map') body = <WorldMap student={student} unlockAll={unlockAll} onOpenUnit={openUnit} onBattle={() => setScreen({ name: 'battle' })} />
+  if (s.name === 'map') body = <WorldMap student={student} unlockAll={unlockAll} onOpenUnit={openUnit} onBattle={() => setScreen({ name: 'battle' })} tickets={gameInfo(student).tickets} onGames={() => setScreen({ name: 'games' })} />
   else if (s.name === 'island')
     body = <IslandView student={student} unitIndex={s.unitIndex} unlockAll={unlockAll} onStart={(k) => startStage(s.unitIndex, k)} onBack={goMap} />
   else if (s.name === 'concept')
@@ -211,7 +213,8 @@ export default function App() {
     }
   } else if (s.name === 'wrongnote') body = <WrongNote student={student} onStart={startWrongNote} onBack={goMap} />
   else if (s.name === 'ranking') body = <Ranking student={student} onBack={goMap} />
-  else if (s.name === 'badges') body = <Badges student={student} onBack={goMap} />
+  else if (s.name === 'badges') body = <Badges student={student} onBack={goMap} onGames={() => setScreen({ name: 'games' })} />
+  else if (s.name === 'games') body = <BonusGames student={student} update={update} onBack={goMap} />
   else if (s.name === 'battle')
     body = (
       <BattlePlay

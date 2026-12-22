@@ -1,7 +1,7 @@
 import { BADGES } from '../data/badges.js'
 import { earnedBadges } from '../lib/progress.js'
 
-export default function Badges({ student, onBack }) {
+export default function Badges({ student, onBack, onGames }) {
   const earned = new Set(earnedBadges(student).map((b) => b.id))
   return (
     <div className="badges">
@@ -12,6 +12,11 @@ export default function Badges({ student, onBack }) {
       <p className="muted">
         {BADGES.length}개 중 {earned.size}개를 모았어요.
       </p>
+      {onGames && (
+        <button className="btn games-entry" onClick={onGames}>
+          🎮 배지 1개 = 게임권 2장! 보너스 게임하러 가기
+        </button>
+      )}
       <ul className="badge-grid">
         {BADGES.map((b) => {
           const on = earned.has(b.id)
