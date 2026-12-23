@@ -1,0 +1,12 @@
+# 음성 만들기
+
+`src/audio`의 소리는 [Kokoro](https://github.com/thewh1teagle/kokoro-onnx) 음성 모델(Apache 2.0)로 만들었다. 앱 실행에는 필요 없고, 소리를 더하거나 바꿀 때만 쓴다.
+
+1. `pip install kokoro-onnx soundfile scipy pyworld "setuptools<80"` (ffmpeg도 필요)
+2. 위 저장소의 `model-files-v1.0`에서 `kokoro-v1.0.onnx`, `voices-v1.0.bin`을 작업 폴더에 받고 `raw` 폴더를 만든다.
+3. 작업 폴더에서 `python <이 폴더>/g3.py af_heart`, `python <이 폴더>/g3.py af_bella`로 단어를 만든다.
+4. `python <이 폴더>/mk.py`로 앞뒤를 다듬고 낱소리를 잘라 `src/audio`에 저장한다.
+
+주의
+- 속도는 1.0으로 만든다. 더 느리게 하면 단어 앞에 잡소리가 붙는다.
+- 낱소리(/m/, /s/, /t/)는 단어 속의 해당 구간을 잘라 쓴다. 낱소리만 시키면 모음이 섞인다.

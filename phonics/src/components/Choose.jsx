@@ -1,0 +1,68 @@
+import { useEffect, useRef, useState } from 'react'
+import { play } from '../audio.js'
+import { Picture, Speaker, wordKo } from './Pictures.jsx'
+
+// 활동 3·4: 보기 3개에서 고르기. 누르면 (소리가 있는 보기는) 들리고, "이거예요!"로 정한다.
+export default function Choose({ planet, title, questions, onDone }) {
+  const [n, setN] = useState(0)
+  const [picked, setPicked] = useState(null)
+  const [wrong, setWrong] = useState([])
+  const [solved, setSolved] = useState(false)
+  const alive = useRef(true)
+  const q = questions[n]
+  const kind = q.kind || 'picture'
+  const target = planet.lower
+  const show = (l) => (q.upper ? l.toUpperCase() : l)
+
+  const ask = () => {
+    if (kind === 'letter') return play({ say: '이 소리를 내는 글자를 골라요.' }, target)
+    if (kind === 'sound') return play({ say: '스피커를 눌러 보고, 이 글자의 소리를 골라요.' })
+    return play({ say: '이 소리로 시작하는 그림을 찾아요.' }, target)
+  }
+  useEffect(() => { alive.current = true; ask(); return () => { alive.current = false } }, [n])
+
+  const pick = (o) => { if (solved || wrong.includes(o)) return; setPicked(o); if (kind !== 'letter') play(o) }
+
+  // 틀리면 고른 소리와 정답 소리를 차례로 들려준다. 두 번 틀리면 정답을 보여 준다.
+  const check = () => {
+    const right = kind === 'picture' ? [target, q.answer] : [target]
+    if (picked === q.answer) { setSolved(true); play(...right); return }
+    const w = [...wrong, picked]
+    setWrong(w); setPicked(null)
+    if (w.length >= 2) { setSolved(true); play(picked, ...right) } else play(picked, target)
+  }
+  const next = () => {
+    if (n + 1 >= questions.length) return onDone()
+    setPicked(null); setWrong([]); setSolved(false); setN(n + 1)
+  }
+
+  const status = solved ? (wrong.length >= 2 ? '정답은 이거예요. 소리를 다시 들어 보세요.' : '맞았어요!')
+    : wrong.length ? '다른 소리예요. 다시 잘 들어 보세요.' : ''
+
+  return (
+    <>
+      <h1>{title[kind]}</h1>
+      <p className="count">{n + 1} / {questions.length}</p>
+      {kind === 'sound'
+        ? <div className="bigletter"><span className="letters" lang="en">{show(target)}</span></div>
+        : <button className="listen" onClick={() => play(target)} aria-label="소리 다시 듣기"><Speaker /></button>}
+      <div className="row3">
+        {q.options.map((o, i) => {
+          const state = solved && o === q.answer ? 'right' : wrong.includes(o) ? 'wrong' : picked === o ? 'on' : ''
+          const label = kind === 'letter' ? show(o) : kind === 'sound' ? `소리 ${i + 1}` : `${o}, ${wordKo(o)}`
+          return (
+            <button key={o} data-option={o} className={`tile ${state}`} aria-pressed={picked === o} aria-label={label} aria-disabled={solved || wrong.includes(o)} onClick={() => pick(o)}>
+              {kind === 'letter' && <span className="option" lang="en">{show(o)}</span>}
+              {kind === 'sound' && <Speaker />}
+              {kind === 'picture' && <Picture word={o} />}
+              {kind === 'sound' && <span className="word">{i + 1}</span>}
+              {state === 'right' && <span className="mark">○</span>}{state === 'wrong' && <span className="mark">△</span>}
+            </button>
+          )
+        })}
+      </div>
+      <p className="note" role="status">{status}</p>
+      {solved ? <button className="next" onClick={next}>다음</button> : <button className="next" disabled={!picked} onClick={check}>이거예요!</button>}
+    </>
+  )
+}
