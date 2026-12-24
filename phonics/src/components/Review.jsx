@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import VoiceRecorder from './VoiceRecorder.jsx'
 import { M_CHOICES, play, store } from '../audio.js'
 
 const SOUNDS = [
@@ -30,6 +31,7 @@ export default function Review({ onBack }) {
         <div className="item" key={c}><b>{i + 1}번</b><button onClick={() => play(c)}>듣기</button><button aria-pressed={choice === c} onClick={() => choose(c)}>이걸로 할게요</button></div>
       ))}
       <div className="item"><b>셋 다 어색해요</b><button aria-pressed={choice === 'none'} onClick={() => choose('none')}>직접 녹음할게요</button></div>
+      {choice === 'none' && <VoiceRecorder sound="m" />}
       {SOUNDS.map(([name, l]) => (
         <section key={name}><h2>{name}</h2>
           {l.map((s) => (

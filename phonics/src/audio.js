@@ -9,6 +9,7 @@ export const store = { read, write }
 const resolve = (name) => {
   if (name !== 'm') return name
   const c = read('phonics-m-choice')
+  if (c === 'none' && read('phonics-take-m')) return { src: read('phonics-take-m') } // 선생님이 녹음한 소리
   return M_CHOICES.includes(c) ? c : 'm-1'
 }
 
@@ -65,7 +66,7 @@ export async function play(...items) {
     if (i) await wait(280)
     if (mine !== ticket) return false
     if (it.say) await speak(it.say)
-    else await playSrc(it.src || url(resolve(it)))
+    else { const s = it.src ? it : resolve(it); await playSrc(s.src || url(s)) }
     if (mine !== ticket) return false
   }
   return true
