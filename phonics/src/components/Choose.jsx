@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { play } from '../audio.js'
+import { planets } from '../planets.js'
 import { Picture, Speaker, wordKo } from './Pictures.jsx'
 
 // 활동 3·4: 보기 3개에서 고르기. 누르면 (소리가 있는 보기는) 들리고, "이거예요!"로 정한다.
@@ -11,17 +12,18 @@ export default function Choose({ planet, title, questions, onDone }) {
   const alive = useRef(true)
   const q = questions[n]
   const kind = q.kind || 'picture'
-  const target = planet.lower
-  const show = (l) => (q.upper ? l.toUpperCase() : l)
+  const target = planet.sound
+  const show = (l) => planets[l].show[q.upper ? 0 : 1]
+  const sounds = (o) => (kind === 'picture' ? o : planets[o].sound)
 
   const ask = () => {
     if (kind === 'letter') return play({ say: '이 소리를 내는 글자를 골라요.' }, target)
     if (kind === 'sound') return play({ say: '스피커를 눌러 보고, 이 글자의 소리를 골라요.' })
-    return play({ say: '이 소리로 시작하는 그림을 찾아요.' }, target)
+    return play({ say: `${planet.atEnd ? '이 소리로 끝나는' : '이 소리로 시작하는'} 그림을 찾아요.` }, target)
   }
   useEffect(() => { alive.current = true; ask(); return () => { alive.current = false } }, [n])
 
-  const pick = (o) => { if (solved || wrong.includes(o)) return; setPicked(o); if (kind !== 'letter') play(o) }
+  const pick = (o) => { if (solved || wrong.includes(o)) return; setPicked(o); if (kind !== 'letter') play(sounds(o)) }
 
   // 틀리면 고른 소리와 정답 소리를 차례로 들려준다. 두 번 틀리면 정답을 보여 준다.
   const check = () => {
@@ -29,7 +31,7 @@ export default function Choose({ planet, title, questions, onDone }) {
     if (picked === q.answer) { setSolved(true); play(...right); return }
     const w = [...wrong, picked]
     setWrong(w); setPicked(null)
-    if (w.length >= 2) { setSolved(true); play(picked, ...right) } else play(picked, target)
+    if (w.length >= 2) { setSolved(true); play(sounds(picked), ...right) } else play(sounds(picked), target)
   }
   const next = () => {
     if (n + 1 >= questions.length) return onDone()
@@ -41,10 +43,10 @@ export default function Choose({ planet, title, questions, onDone }) {
 
   return (
     <>
-      <h1>{title[kind]}</h1>
+      <h1>{kind === 'picture' && planet.atEnd ? title.pictureEnd : title[kind]}</h1>
       <p className="count">{n + 1} / {questions.length}</p>
       {kind === 'sound'
-        ? <div className="bigletter"><span className="letters" lang="en">{show(target)}</span></div>
+        ? <div className="bigletter"><span className="letters" lang="en">{show(planet.id)}</span></div>
         : <button className="listen" onClick={() => play(target)} aria-label="소리 다시 듣기"><Speaker /></button>}
       <div className="row3">
         {q.options.map((o, i) => {

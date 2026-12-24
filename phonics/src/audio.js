@@ -1,20 +1,25 @@
 const files = import.meta.glob('./audio/*.mp3', { eager: true, query: '?url', import: 'default' })
 const url = (name) => files[`./audio/${name}.mp3`]
 
-// /m/ 후보 3개 중 선생님이 고른 것을 쓴다 (고르기 전에는 1번)
-export const M_CHOICES = ['m-1', 'm-2', 'm-3']
 const read = (k) => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }
-const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { /* 저장이 막혀도 앱은 계속된다 */ } }
+const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true } catch { return false } }
 export const store = { read, write }
-const resolve = (name) => {
-  if (name !== 'm') return name
-  const c = read('phonics-m-choice')
-  if (c === 'none' && read('phonics-take-m')) return { src: read('phonics-take-m') } // 선생님이 녹음한 소리
-  return M_CHOICES.includes(c) ? c : 'm-1'
+
+// 낱소리마다 컴퓨터 음성 후보. s와 t는 선생님 검수를 통과했고, m은 녹음으로 바꿀 예정이라 임시 소리다.
+export const candidates = (id) => (id === 'm' ? [] : id === 's' || id === 't' ? [id] : [`${id}-1`, `${id}-2`])
+const take = (id) => read(`phonics-take-${id}`)
+// 검수 화면에서 고른 소리(phonics-pick)를 바로 쓴다: 'b-2' 같은 후보 이름이거나 'take'(직접 녹음)
+function resolve(name) {
+  if (name.length > 1) return name
+  const picked = (read('phonics-pick') || {})[name]
+  if ((picked === 'take' || (name === 'm' && !picked)) && take(name)) return { src: take(name) }
+  return picked && picked !== 'take' ? picked : candidates(name)[0] || 'm-1'
 }
 
 // 아이폰은 한 번 눌러 켠 재생기만 자동 재생을 허락하므로 재생기 하나를 계속 쓴다
 const player = new Audio()
+const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='
+let unlocked = false
 let ticket = 0
 let finish = null
 
@@ -62,6 +67,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 export async function play(...items) {
   stopAll()
   const mine = ticket
+  // 안내 말이 먼저 나오면 재생기는 나중에 켜지므로, 누른 순간에 소리 없는 파일로 미리 켜 둔다
+  if (!unlocked) { unlocked = true; if (items[0].say) { player.src = SILENCE; player.play().catch(() => { unlocked = false }) } }
   for (const [i, it] of items.entries()) {
     if (i) await wait(280)
     if (mine !== ticket) return false

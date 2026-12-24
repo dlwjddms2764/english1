@@ -5,7 +5,8 @@
 1. `pip install kokoro-onnx soundfile scipy pyworld "setuptools<80"` (ffmpeg도 필요)
 2. 위 저장소의 `model-files-v1.0`에서 `kokoro-v1.0.onnx`, `voices-v1.0.bin`을 작업 폴더에 받고 `raw` 폴더를 만든다.
 3. 작업 폴더에서 `python <이 폴더>/g3.py af_heart`, `python <이 폴더>/g3.py af_bella`로 단어를 만든다.
-4. `python <이 폴더>/mk.py`로 앞뒤를 다듬고 낱소리를 잘라 `src/audio`에 저장한다.
+4. 자음 전체: `g4.py 0`, `g4.py 1`로 단어를, `mk2.py`로 낱소리 후보와 단어 파일을 만든다. 자를 위치는 `on.py`의 그림에서 확인한다.
+5. (행성 m만) `python <이 폴더>/mk.py`로 앞뒤를 다듬고 낱소리를 잘라 `src/audio`에 저장한다.
 
 주의
 - 속도는 1.0으로 만든다. 더 느리게 하면 단어 앞에 잡소리가 붙는다.

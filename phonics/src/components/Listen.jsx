@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { play, stopAll } from '../audio.js'
-import { Picture, Speaker, wordKo } from './Pictures.jsx'
+import { Picture, Speaker, Word, wordKo } from './Pictures.jsx'
 
 const MAX_MS = 3000
 
@@ -23,11 +23,11 @@ export default function Listen({ planet, onDone }) {
 
   useEffect(() => {
     alive.current = true
-    hear('m', { say: `잘 듣고 따라 해 보세요. ${planet.hint}` }, planet.lower, planet.lower)
+    hear('m', { say: `잘 듣고 따라 해 보세요. ${planet.hint}` }, planet.sound, planet.sound)
     return () => { alive.current = false; release(); if (src.current) URL.revokeObjectURL(src.current) }
   }, [])
 
-  const compare = () => hear('compare', planet.lower, { src: src.current })
+  const compare = () => hear('compare', planet.sound, { src: src.current })
 
   const start = async () => {
     stopAll(); setActive(null); setMessage(''); setRec('asking')
@@ -61,15 +61,15 @@ export default function Listen({ planet, onDone }) {
   return (
     <>
       <h1>듣고 따라 말해요</h1>
-      <button className="bigletter" onClick={() => hear('m', planet.lower)} aria-label={`${planet.lower} 소리 듣기`}>
-        <span className="letters" lang="en">{planet.upper} {planet.lower}</span>
+      <button className="bigletter" onClick={() => hear('m', planet.sound)} aria-label={`${planet.id} 소리 듣기`}>
+        <span className="letters" lang="en">{planet.show[0]} {planet.show[1]}</span>
         <span className={active === 'm' ? 'chip on' : 'chip'}><Speaker />소리 듣기</span>
       </button>
       <p className="hint">{planet.hint}</p>
       <div className="row3">
         {planet.words.map((w) => (
-          <button key={w} className={`tile ${active === w ? 'on' : ''}`} onClick={() => hear(w, planet.lower, w)} aria-label={`${w}, ${wordKo(w)} 듣기`}>
-            <Picture word={w} /><span className="word" lang="en"><b>{w[0]}</b>{w.slice(1)}</span>
+          <button key={w} className={`tile ${active === w ? 'on' : ''}`} onClick={() => hear(w, planet.sound, w)} aria-label={`${w}, ${wordKo(w)} 듣기`}>
+            <Picture word={w} /><Word word={w} planet={planet} />
           </button>
         ))}
       </div>

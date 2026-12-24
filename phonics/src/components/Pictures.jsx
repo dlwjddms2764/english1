@@ -1,4 +1,6 @@
-// 단어 그림. 기기마다 모양이 다른 이모지 대신 직접 그린다.
+import icons from '../pictures.json'
+
+// 단어 그림. 직접 그린 것(art)과 Microsoft Fluent Emoji(MIT, src/pictures.json)를 쓴다. 모든 기기에서 모양이 같다.
 const art = {
   moon: <><circle cx="60" cy="60" r="46" fill="#1d5a6b" /><path d="M72 20a42 42 0 1 0 26 62A36 36 0 0 1 72 20Z" fill="#ffd95e" /><circle cx="42" cy="62" r="6" fill="#eebb3c" /><circle cx="58" cy="84" r="4" fill="#eebb3c" /><circle cx="92" cy="40" r="3" fill="#fff" /></>,
   milk: <><path d="M32 44 44 22h36l10 22v62H32Z" fill="#fff" /><path d="M32 44 44 22h36l10 22Z" fill="#5fb7e8" /><path d="M44 22v-9h36v9Z" fill="#3d93c6" /><path d="M76 44h14v62H76Z" fill="#d8e6ec" /><path d="M32 74q11-9 22 0t22 0v32H32Z" fill="#5fb7e8" /><path d="M54 50q-10 13 0 16 10-3 0-16Z" fill="#5fb7e8" /><path d="M32 44 44 22h36l10 22v62H32Z" fill="none" stroke="#2b6f97" strokeWidth="3" strokeLinejoin="round" /></>,
@@ -10,11 +12,31 @@ const art = {
   house: <><path d="M26 54h68v50H26Z" fill="#fff0d2" /><path d="M78 24h12v24H78Z" fill="#a5573f" /><path d="M14 58 60 18l46 40Z" fill="#df604e" /><path d="M52 74h18v30H52Z" fill="#8a5a3b" /><circle cx="66" cy="90" r="2" fill="#ffd95e" /><path d="M32 66h14v14H32ZM76 66h14v14H76Z" fill="#6ec1e8" stroke="#fff" strokeWidth="3" /></>,
   sock: <><path d="M44 14h36v52q0 8-6 14L56 100q-12 12-26 2t-2-26l16-16Z" fill="#59b894" /><path d="M44 14h36v14H44Z" fill="#fff" /><path d="M44 38h36v9H44Z" fill="#ffd95e" /><path d="m28 76 26 24q-12 12-25 2t-1-26Z" fill="#3f9674" /></>,
   bus: <><rect x="10" y="30" width="100" height="58" rx="10" fill="#ffc22e" /><path d="M10 66h100v12q0 10-10 10H20q-10 0-10-10Z" fill="#f0a416" /><path d="M18 40h17v18H18Zm22 0h17v18H40Zm22 0h17v18H62Zm23 0h18v36H85Z" fill="#bfe6f5" /><circle cx="34" cy="90" r="12" fill="#2c3b43" /><circle cx="86" cy="90" r="12" fill="#2c3b43" /><circle cx="34" cy="90" r="5" fill="#cfd8dc" /><circle cx="86" cy="90" r="5" fill="#cfd8dc" /></>,
+  six: <><rect x="12" y="12" width="96" height="96" rx="22" fill="#3f9fd0" /><text x="60" y="90" textAnchor="middle" fontFamily="Andika" fontWeight="700" fontSize="80" fill="#fff">6</text></>,
+  ten: <><rect x="12" y="12" width="96" height="96" rx="22" fill="#8c6bc7" /><text x="60" y="90" textAnchor="middle" fontFamily="Andika" fontWeight="700" fontSize="64" fill="#fff">10</text></>,
+  zero: <><rect x="12" y="12" width="96" height="96" rx="22" fill="#e8823a" /><text x="60" y="90" textAnchor="middle" fontFamily="Andika" fontWeight="700" fontSize="80" fill="#fff">0</text></>,
+  top: <><path d="M55 10h10v26H55Z" fill="#a9743f" /><path d="M16 46q44-24 88 0-6 30-44 60-38-30-44-60Z" fill="#ef5b5b" /><path d="M20 58q40 14 80 0l-9 15q-31 10-62 0Z" fill="#ffd95e" /><path d="M42 91q18 5 36 0L60 114Z" fill="#4aa9dd" /></>,
+  desk: <><path d="M8 40h104v12H8Z" fill="#c98a4b" /><path d="M14 52h10v54H14Zm82 0h10v54H96Z" fill="#a56a33" /><path d="M66 52h34v34H66Z" fill="#dca464" /><path d="M66 68h34" stroke="#a56a33" strokeWidth="3" /><circle cx="83" cy="60" r="3" fill="#6d431c" /><circle cx="83" cy="77" r="3" fill="#6d431c" /><path d="M22 30h30v10H22Z" fill="#4aa9dd" /><path d="M26 21h24v9H26Z" fill="#ef5b5b" /></>,
+  jam: <><path d="M26 38h68v58q0 12-12 12H38q-12 0-12-12Z" fill="#d8344f" /><path d="M78 38h16v58q0 12-12 12h-8Z" fill="#b01f3b" /><rect x="22" y="18" width="76" height="20" rx="6" fill="#ffd95e" /><rect x="34" y="54" width="52" height="38" rx="6" fill="#fff" /><path d="M60 86q-20-14-12-23 7-5 12 2 5-7 12-2 8 9-12 23Z" fill="#ef5b5b" /></>,
+  gum: <><g transform="rotate(-18 60 60)"><rect x="12" y="40" width="96" height="40" rx="6" fill="#f58ab0" /><rect x="40" y="40" width="68" height="40" rx="6" fill="#4db59a" /><path d="M46 40v40m56-40v40" stroke="#fff" strokeWidth="3" strokeDasharray="5 5" /><text x="74" y="68" textAnchor="middle" fontFamily="Andika" fontWeight="700" fontSize="22" fill="#fff">GUM</text></g></>,
+  yellow: <><path d="M20 40q10-30 36-20 24-18 40 6 22 12 8 34 10 28-18 34-16 24-36 8-30 8-32-18-18-18 2-44Z" fill="#ffd21f" /><circle cx="18" cy="98" r="8" fill="#ffd21f" /><circle cx="106" cy="100" r="6" fill="#ffd21f" /><path d="M40 38q10-10 22-6" stroke="#fff3a8" strokeWidth="7" strokeLinecap="round" fill="none" /></>,
+  yogurt: <><path d="M28 42h64l-9 66H37Z" fill="#fff" /><path d="M76 42h16l-9 66H72Z" fill="#dbe5ea" /><path d="M31 62h58l-4 28H35Z" fill="#f58ab0" /><ellipse cx="60" cy="42" rx="34" ry="8" fill="#fbe3ec" /><path d="M66 40 88 8" stroke="#8fa3ad" strokeWidth="6" strokeLinecap="round" /><circle cx="50" cy="76" r="6" fill="#d8344f" /><circle cx="66" cy="78" r="6" fill="#d8344f" /><path d="M28 42h64l-9 66H37Z" fill="none" stroke="#9db4bf" strokeWidth="2.5" /></>,
+  zoo: <><path d="M14 40h10v68H14Zm82 0h10v68H96Z" fill="#a56a33" /><path d="M8 14h104v30H8Z" fill="#4db59a" /><text x="60" y="38" textAnchor="middle" fontFamily="Andika" fontWeight="700" fontSize="27" fill="#fff">ZOO</text><svg x="24" y="50" width="38" height="56" viewBox="0 0 32 32" dangerouslySetInnerHTML={{ __html: icons.giraffe }} /><svg x="58" y="54" width="38" height="52" viewBox="0 0 32 32" dangerouslySetInnerHTML={{ __html: icons.lion }} /></>,
+  quiz: <><rect x="22" y="10" width="76" height="100" rx="8" fill="#fff" stroke="#9db4bf" strokeWidth="3" /><text x="60" y="58" textAnchor="middle" fontFamily="Andika" fontWeight="700" fontSize="50" fill="#e2574c">?</text><path d="M50 74h36M50 88h36M50 101h24" stroke="#9db4bf" strokeWidth="4" strokeLinecap="round" /><path d="m33 73 4 4 7-8M33 87l4 4 7-8" stroke="#3fae83" strokeWidth="4" fill="none" /></>,
+  quilt: <>{[...Array(9)].map((_, i) => <g key={i} transform={`translate(${12 + (i % 3) * 32} ${12 + Math.floor(i / 3) * 32})`}><rect width="32" height="32" fill={['#ef5b5b', '#ffd95e', '#4aa9dd', '#4db59a'][(i * 3) % 4]} /><path d="M16 5 27 16 16 27 5 16Z" fill="#fff" opacity=".75" /></g>)}<rect x="12" y="12" width="96" height="96" fill="none" stroke="#fff" strokeWidth="4" strokeDasharray="6 5" /></>,
 }
-const ko = { moon: '달', milk: '우유', map: '지도', mouse: '쥐', sun: '해', ball: '공', hat: '모자', house: '집', sock: '양말', bus: '버스' }
+const ko = { six: '여섯', ten: '열', zero: '영', top: '팽이', desk: '책상', jam: '잼', gum: '껌', yellow: '노란색', yogurt: '요구르트', zoo: '동물원', quiz: '퀴즈', quilt: '퀼트 이불', tiger: '호랑이', bear: '곰', hand: '손', nose: '코', net: '그물', nut: '견과', dog: '개', duck: '오리', fish: '물고기', fan: '부채', fox: '여우', cat: '고양이', cup: '컵', cap: '야구 모자', king: '왕', key: '열쇠', kite: '연', pig: '돼지', pen: '펜', pizza: '피자', goat: '염소', gift: '선물', lion: '사자', lemon: '레몬', leg: '다리', jet: '제트기', juice: '주스', web: '거미줄', water: '물', wolf: '늑대', rabbit: '토끼', robot: '로봇', ring: '반지', van: '승합차', vest: '조끼', violin: '바이올린', 'yo-yo': '요요', zebra: '얼룩말', queen: '여왕', box: '상자',  moon: '달', milk: '우유', map: '지도', mouse: '쥐', sun: '해', ball: '공', hat: '모자', house: '집', sock: '양말', bus: '버스' }
 
 export const wordKo = (w) => ko[w]
-export const Picture = ({ word }) => <svg className="picture" viewBox="0 0 120 120" role="img" aria-label={ko[word]}>{art[word]}</svg>
+export const Picture = ({ word }) => art[word]
+  ? <svg className="picture" viewBox="0 0 120 120" role="img" aria-label={ko[word]}>{art[word]}</svg>
+  : <svg className="picture" viewBox="-2 -2 36 36" role="img" aria-label={ko[word]} dangerouslySetInnerHTML={{ __html: icons[word] }} />
+
+// 배우는 글자만 색으로 강조한 단어
+export const Word = ({ word, planet }) => {
+  const n = planet.focus.length
+  return <span className="word" lang="en">{planet.atEnd ? <>{word.slice(0, -n)}<b>{word.slice(-n)}</b></> : <><b>{word.slice(0, n)}</b>{word.slice(n)}</>}</span>
+}
 
 export const Speaker = () => <svg className="speaker" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 18h9l12-10v32L17 30H8Z" fill="currentColor" /><path d="M34 17q6 7 0 14m5-20q11 13 0 26" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" /></svg>
 

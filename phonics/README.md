@@ -1,6 +1,6 @@
 # 파닉스 우주 탐험대
 
-초등 3~4학년용 파닉스 웹앱. 기획은 [PRD.md](PRD.md)에 있다. 지금은 **행성 m 시제품**이다.
+초등 3~4학년용 파닉스 웹앱. 기획은 [PRD.md](PRD.md)에 있다. 지금은 **자음 행성 21개**까지 만들었다.
 
 ```bash
 cd phonics
@@ -12,6 +12,7 @@ npm run build   # 배포용 파일 만들기 → dist 폴더
 | 위치 | 내용 |
 |---|---|
 | `src/planets.js` | 글자별 단어, 획순, 문제 |
+| `src/pictures.json` | 그림 (Microsoft Fluent Emoji, MIT 라이선스) |
 | `src/audio/` | 소리 파일 (만드는 방법: `tools/README.md`) |
 | `src/audio.js` | 소리 재생 |
 | `src/components/` | 활동 화면, 그림, 선생님용 소리 검수 화면(주소 끝에 `#review`) |
