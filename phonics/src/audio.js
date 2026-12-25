@@ -5,15 +5,16 @@ const read = (k) => { try { return JSON.parse(localStorage.getItem(k)) } catch {
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true } catch { return false } }
 export const store = { read, write }
 
-// 낱소리마다 컴퓨터 음성 후보. s와 t는 선생님 검수를 통과했고, m은 1~3번이 지난번 후보, 4~7번이 새 후보다.
-export const candidates = (id) => (id === 'm' ? [1, 2, 3, 4, 5, 6, 7].map((n) => `m-${n}`) : id === 's' || id === 't' ? [id] : [`${id}-1`, `${id}-2`])
-const take = (id) => read(`phonics-take-${id}`)
-// 검수 화면에서 고른 소리(phonics-pick)를 바로 쓴다: 'b-2' 같은 후보 이름이거나 'take'(직접 녹음)
+// 2026-12-25 선생님 검수에서 고른 낱소리 (s와 t는 후보 없이 통과)
+const CHOSEN = { m: 'm-2', b: 'b-2', n: 'n-1', d: 'd-1', f: 'f-2', k: 'k-1', p: 'p-1', g: 'g-1', l: 'l-1', j: 'j-1', w: 'w-1', r: 'r-1', v: 'v-1', y: 'y-1', z: 'z-1', q: 'q-1', x: 'x-1' }
+// 아직 검수할 소리와 그 후보. 확정되면 CHOSEN으로 옮기고 여기서 뺀다.
+export const OPEN = { h: ['h-3', 'h-4', 'h-5', 'h-6', 'h-7'], six: ['six', 'six-2'], cup: ['cup', 'cup-2'], cap: ['cap', 'cap-2'] }
+export const PICKS = 'phonics-pick-2'
 function resolve(name) {
-  if (name.length > 1) return name
-  const picked = (read('phonics-pick') || {})[name]
-  if ((picked === 'take' || (name === 'm' && !picked)) && take(name)) return { src: take(name) }
-  return picked && picked !== 'take' ? picked : candidates(name)[0] || 'm-1'
+  if (!OPEN[name]) return CHOSEN[name] || name
+  const picked = (read(PICKS) || {})[name] // 검수 화면에서 고른 소리는 바로 쓴다
+  if (picked === 'take' && read(`phonics-take-${name}`)) return { src: read(`phonics-take-${name}`) }
+  return OPEN[name].includes(picked) ? picked : OPEN[name][0]
 }
 
 // 아이폰은 한 번 눌러 켠 재생기만 자동 재생을 허락하므로 재생기 하나를 계속 쓴다
