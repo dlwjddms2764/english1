@@ -5,8 +5,8 @@ const read = (k) => { try { return JSON.parse(localStorage.getItem(k)) } catch {
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true } catch { return false } }
 export const store = { read, write }
 
-// 낱소리마다 컴퓨터 음성 후보. s와 t는 선생님 검수를 통과했고, m은 녹음으로 바꿀 예정이라 임시 소리다.
-export const candidates = (id) => (id === 'm' ? [] : id === 's' || id === 't' ? [id] : [`${id}-1`, `${id}-2`])
+// 낱소리마다 컴퓨터 음성 후보. s와 t는 선생님 검수를 통과했고, m은 1~3번이 지난번 후보, 4~7번이 새 후보다.
+export const candidates = (id) => (id === 'm' ? [1, 2, 3, 4, 5, 6, 7].map((n) => `m-${n}`) : id === 's' || id === 't' ? [id] : [`${id}-1`, `${id}-2`])
 const take = (id) => read(`phonics-take-${id}`)
 // 검수 화면에서 고른 소리(phonics-pick)를 바로 쓴다: 'b-2' 같은 후보 이름이거나 'take'(직접 녹음)
 function resolve(name) {

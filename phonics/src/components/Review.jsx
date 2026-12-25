@@ -59,7 +59,7 @@ export default function Review({ onBack }) {
       <h1>소리 검수</h1>
       <p>지난번에 통과한 소리는 뺐어요. 고른 내용은 자동으로 저장되니 나누어 하셔도 됩니다.</p>
       <p className="left">남은 것: 낱소리 {leftS.length}개, 단어 {leftW.length}개</p>
-      <p>낱소리는 두 후보를 듣고 나은 것을 고르세요. 뒤에 “으”나 “어”가 또렷하게 붙거나 어색하면 <b>직접 녹음</b>하세요. 조용한 곳에서 휴대폰을 한 뼘쯤 떨어뜨리면 좋아요.</p>
+      <p>낱소리는 후보를 듣고 나은 것을 고르세요. 뒤에 “으”나 “어”가 또렷하게 붙거나 어색하면 <b>직접 녹음</b>하세요. 조용한 곳에서 휴대폰을 한 뼘쯤 떨어뜨리면 좋아요.</p>
       {zones.map((z) => (
         <section key={z.name}>
           <h2>{z.name}</h2>
@@ -69,10 +69,11 @@ export default function Review({ onBack }) {
             return (
               <article key={l} data-letter={l}>
                 <h3 lang="en">{planets[l].show[1]}{l === 'c' && <small lang="ko">소리는 k와 같아요</small>}{has && <small lang="ko">{pick[l] ? `낱소리: ${name(l)}` : '낱소리를 골라 주세요'}</small>}</h3>
+                {l === 'm' && <p>4~7번은 새로 만든 소리예요. 가장 나은 것을 하나 골라 주세요.</p>}
                 {has && candidates(l).map((c, i) => (
                   <div className="item" key={c}><b>낱소리 {i + 1}번</b><button onClick={() => play(c)}>듣기</button><button aria-pressed={pick[l] === c} onClick={() => choose(l, c)}>이걸로</button></div>
                 ))}
-                {has && <div className="item"><b>{l === 'm' ? '녹음이 필요해요' : '둘 다 어색해요'}</b>
+                {has && <div className="item"><b>{l === 'm' ? '모두 어색해요' : '둘 다 어색해요'}</b>
                   {store.read(`phonics-take-${l}`) && <button onClick={() => play({ src: store.read(`phonics-take-${l}`) })}>내 녹음 듣기</button>}
                   <button aria-pressed={pick[l] === 'take'} aria-expanded={open === l} onClick={() => setOpen(open === l ? null : l)}>직접 녹음</button></div>}
                 {open === l && <VoiceRecorder sound={l} onChoose={() => choose(l, 'take')} />}

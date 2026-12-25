@@ -30,3 +30,6 @@ cut('y-1','yo-yo',.03,.1,.03);cut('y-2','yo-yo',.03,.135,.04);cut('j-1','jet',.0
 cut('q-1','queen',.04,.17,.03);cut('q-2','queen',.04,.21,.04);cut('x-1','box',.385,.58,.04,.08);cut('x-2','six',.325,.52,.04,.08)
 for w in 'six ten top bear hand nose net nut dog duck desk fish fan fox cat cup cap king key kite pig pen pizza goat gum gift lion lemon leg jam jet juice web water wolf rabbit robot ring van vest violin yo-yo yellow yogurt zebra zoo zero queen quiz quilt box tiger'.split():
     x,sr=R(w);k=np.where(abs(x)>.01)[0];save(fade(x[max(0,k[0]-1200):k[-1]+1200],sr,.005,.03),sr,w)
+# /m/ 추가 후보: 4·5는 단어에서 잘라 그대로, 6·7은 조금만 늘인 것 (1~3은 mk.py)
+cut('m-4','moon',.035,.125,.03);cut('m-5','home',.345,.475,.04)
+hum('m-6','home',.35,.465,.4);hum('m-7','mom',.37,.445,.6)
