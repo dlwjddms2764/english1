@@ -5,11 +5,11 @@ const read = (k) => { try { return JSON.parse(localStorage.getItem(k)) } catch {
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true } catch { return false } }
 export const store = { read, write }
 
-// 2026-12-25 선생님 검수에서 고른 낱소리 (s와 t는 후보 없이 통과)
-const CHOSEN = { m: 'm-2', b: 'b-2', n: 'n-1', d: 'd-1', f: 'f-2', k: 'k-1', p: 'p-1', g: 'g-1', l: 'l-1', j: 'j-1', w: 'w-1', r: 'r-1', v: 'v-1', y: 'y-1', z: 'z-1', q: 'q-1', x: 'x-1' }
+// 선생님 검수(2026-12-25~26)에서 고른 낱소리 (s와 t는 후보 없이 통과)
+const CHOSEN = { h: 'h-3', m: 'm-2', b: 'b-2', n: 'n-1', d: 'd-1', f: 'f-2', k: 'k-1', p: 'p-1', g: 'g-1', l: 'l-1', j: 'j-1', w: 'w-1', r: 'r-1', v: 'v-1', y: 'y-1', z: 'z-1', q: 'q-1', x: 'x-1' }
 // 아직 검수할 소리와 그 후보. 확정되면 CHOSEN으로 옮기고 여기서 뺀다.
-export const OPEN = { h: ['h-3', 'h-4', 'h-5', 'h-6', 'h-7'], six: ['six', 'six-2'], cup: ['cup', 'cup-2'], cap: ['cap', 'cap-2'] }
-export const PICKS = 'phonics-pick-2'
+export const OPEN = { soap: ['soap', 'soap-2'], ox: ['ox', 'ox-2'] }
+export const PICKS = 'phonics-pick-3'
 function resolve(name) {
   if (!OPEN[name]) return CHOSEN[name] || name
   const picked = (read(PICKS) || {})[name] // 검수 화면에서 고른 소리는 바로 쓴다
