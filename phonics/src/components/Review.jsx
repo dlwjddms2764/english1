@@ -11,7 +11,7 @@ const title = (n) => (isName(n) ? n.slice(5).toUpperCase() : n === 'th2' ? 'th (
 // 선생님 검수 화면: 아직 확정되지 않은 소리(OPEN)만 보여 주고, 결과를 한 번에 보낸다.
 export default function Review({ onBack, openAll, onOpenAll }) {
   const [pick, setPick] = useState(store.read(PICKS) || {})
-  const [memo, setMemo] = useState(store.read('phonics-memo-7') || '')
+  const [memo, setMemo] = useState(store.read('phonics-memo-8') || '')
   const [rec, setRec] = useState(null)
   const [db, setDb] = useState(null)
   const [message, setMessage] = useState('')
@@ -21,14 +21,14 @@ export default function Review({ onBack, openAll, onOpenAll }) {
   const choose = (n, v) => { const p = { ...pick, [n]: v }; setPick(p); store.write(PICKS, p) }
   const left = items.filter((n) => !pick[n])
   const label = (n) => (pick[n] === 'take' ? '직접 녹음' : pick[n] === 'none' ? '모두 어색함' : pick[n] ? `${OPEN[n].indexOf(pick[n]) + 1}번` : '아직')
-  const text = `[이중자음 소리 검수]\n${items.map((n) => `${title(n)}: ${label(n)}\n`).join('')}의견: ${memo || '없음'}`
+  const text = `[선생님 의견]\n${items.map((n) => `${title(n)}: ${label(n)}\n`).join('')}의견: ${memo || '없음'}`
 
   const send = async () => {
     setSending(true); setMessage('보내는 중…')
     try {
       const sentAt = new Date().toISOString()
       for (const n of items.filter((i) => pick[i] === 'take')) await db.doc(`recordings/${n}`).set({ audio: store.read(`phonics-take-${n}`), sentAt })
-      await db.doc('recordings/_result-7').set({ pick: Object.fromEntries(items.map((n) => [n, pick[n] || null])), memo, sentAt })
+      await db.doc('recordings/_result-8').set({ pick: Object.fromEntries(items.map((n) => [n, pick[n] || null])), memo, sentAt })
       setMessage('보냈어요! 대화창에 “검수 보냈어요”라고 알려 주세요.')
     } catch { setMessage('보내지 못했어요. 인터넷을 확인하고 다시 눌러 주세요. 고른 내용은 이 기기에 남아 있어요.') }
     setSending(false)
@@ -61,7 +61,7 @@ export default function Review({ onBack, openAll, onOpenAll }) {
       <p>켜면 이 기기에서는 퀴즈를 통과하지 않아도 모든 행성과 구역 퀴즈를 해 볼 수 있어요.</p>
       <h2>의견 쓰기</h2>
       <label htmlFor="memo">획순, 그림, 단어, 난이도, 디자인 중 고칠 점을 자유롭게 적어 주세요.</label>
-      <textarea id="memo" rows="4" value={memo} onChange={(e) => { setMemo(e.target.value); store.write('phonics-memo-7', e.target.value) }} />
+      <textarea id="memo" rows="4" value={memo} onChange={(e) => { setMemo(e.target.value); store.write('phonics-memo-8', e.target.value) }} />
       <h2>결과 보내기</h2>
       <pre>{text}</pre>
       {db ? <button className="next" onClick={send} disabled={sending}>한 번에 보내기</button> : <p className="note">보내기는 Claude에 로그인한 크롬이나 사파리에서 할 수 있어요.</p>}
