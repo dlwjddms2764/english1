@@ -6,10 +6,10 @@ const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); retu
 export const store = { read, write }
 
 // 선생님 검수(2026-12-25~26)에서 고른 낱소리 (s와 t는 후보 없이 통과)
-const CHOSEN = { h: 'h-3', m: 'm-2', b: 'b-2', n: 'n-1', d: 'd-1', f: 'f-2', k: 'k-1', p: 'p-1', g: 'g-1', l: 'l-1', j: 'j-1', w: 'w-1', r: 'r-1', v: 'v-1', y: 'y-1', z: 'z-1', q: 'q-1', x: 'x-1' }
+const CHOSEN = { h: 'h-3', m: 'm-2', b: 'b-2', n: 'n-1', d: 'd-1', f: 'f-2', k: 'k-1', p: 'p-1', g: 'g-1', j: 'j-1', w: 'w-1', r: 'r-1', v: 'v-1', y: 'y-1', z: 'z-1', q: 'q-1', x: 'x-1' }
 // 아직 검수할 소리와 그 후보. 확정되면 CHOSEN으로 옮기고 여기서 뺀다.
-export const OPEN = { soap: ['soap', 'soap-2'], ox: ['ox', 'ox-2'] }
-export const PICKS = 'phonics-pick-3'
+export const OPEN = { l: ['l-4', 'l-5', 'l-6', 'l-7'], a: ['a-1', 'a-2', 'a-3'], i: ['i-1', 'i-2', 'i-3'], o: ['o-1', 'o-2', 'o-3'], u: ['u-1', 'u-2', 'u-3'], e: ['e-1', 'e-2', 'e-3'], apple: ['apple', 'apple-2'], ant: ['ant-2', 'ant'], igloo: ['igloo', 'igloo-2'], octopus: ['octopus', 'octopus-2'], umbrella: ['umbrella', 'umbrella-2'], egg: ['egg', 'egg-2'], pin: ['pin-2', 'pin'], lip: ['lip', 'lip-2'], mop: ['mop', 'mop-2'], bed: ['bed-2', 'bed'], hot: ['hot-2', 'hot'] }
+export const PICKS = 'phonics-pick-4'
 function resolve(name) {
   if (!OPEN[name]) return CHOSEN[name] || name
   const picked = (read(PICKS) || {})[name] // 검수 화면에서 고른 소리는 바로 쓴다

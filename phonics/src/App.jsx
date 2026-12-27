@@ -1,16 +1,19 @@
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { play, stopAll, store } from './audio.js'
-import { letterQuiz, order, PLACE_PASS, pictureQuiz, placement, planets, ZONE_PASS, zoneOf, zoneQuiz, zones } from './planets.js'
+import { buildQuiz, galaxies, letterQuiz, order, PLACE_PASS, pictureQuiz, placement, planets, ZONE_PASS, zoneOf, zoneQuiz, zones } from './planets.js'
+import { rewardAt } from './rewards.js'
 import { addAnswer, dayKey, isOpen, load, nextUp, quizOpen, save } from './progress.js'
-import { Friend, Picture, Planet, Rocket, Speaker, Word } from './components/Pictures.jsx'
+import { FriendPic, Picture, Planet, Rocket, Speaker, Word } from './components/Pictures.jsx'
 import Listen from './components/Listen.jsx'
 import Trace from './components/Trace.jsx'
 import Choose from './components/Choose.jsx'
+import Build from './components/Build.jsx'
+import FriendRoom from './components/FriendRoom.jsx'
 import Report from './components/Report.jsx'
 import Review from './components/Review.jsx'
 
-const STEPS = ['말하기', '쓰기', '글자 찾기', '그림 찾기']
-const TITLE = { letter: '어떤 글자의 소리일까요?', sound: '이 글자의 소리는 무엇일까요?', picture: '같은 소리로 시작하는 그림은?', pictureEnd: '같은 소리로 끝나는 그림은?' }
+const STEPS = ['말하기', '쓰기', '글자 찾기', '그림 찾기', '단어 만들기'] // 단어 만들기는 모음 행성에만 있다
+const TITLE = { letter: '어떤 글자의 소리일까요?', sound: '이 글자의 소리는 무엇일까요?', picture: '같은 소리로 시작하는 그림은?', pictureEnd: '같은 소리로 끝나는 그림은?', pictureMid: '같은 소리가 들어 있는 그림은?' }
 const label = (id) => planets[id].show[1]
 
 const Card = ({ id }) => {
@@ -23,13 +26,14 @@ const Card = ({ id }) => {
 }
 
 export default function App() {
-  // view: home | place | placed | map | album | report | review | play | finish | quiz | result
+  // view: home | place | placed | map | album | friend | report | review | play | finish | quiz | result
   const [view, setView] = useState(location.hash === '#review' ? 'review' : 'home')
-  const [now, setNow] = useState(store.read('phonics-now')) // 하던 활동 { id, step: 1~4 }
+  const [now, setNow] = useState(store.read('phonics-now')) // 하던 활동 { id, step: 1~5, top: 이 행성에서 가 본 가장 먼 단계 }
   const [p, setP] = useState(load)
   const [guide, setGuide] = useState(store.read('phonics-guide') !== false)
   const [quiz, setQuiz] = useState(null) // 지금 푸는 문제 묶음
   const [round, setRound] = useState(null) // 퀴즈 진행 상태 { zone, wrong: [], score, pass, stamped }
+  const [tip, setTip] = useState('') // 아직 안 열린 활동을 눌렀을 때의 안내
   const fresh = useRef(false) // 오늘 도장을 방금 받았는지
 
   const put = (key, value) => { save(key, value); setP((q) => ({ ...q, [key]: value })) }
@@ -45,7 +49,9 @@ export default function App() {
   const go = (id, step) => {
     if (step === 3) setQuiz(letterQuiz(id))
     if (step === 4) setQuiz(pictureQuiz(id))
-    const n = { id, step }
+    if (step === 5) setQuiz(buildQuiz(id, p.done))
+    const n = { id, step, top: Math.max(step, now?.id === id ? now.top || now.step : 1) }
+    setTip('')
     setNow(n); store.write('phonics-now', n); show('play')
   }
   const complete = () => {
@@ -79,18 +85,24 @@ export default function App() {
   if (view === 'review') return <Review onBack={() => show('home')} openAll={p.openAll} onOpenAll={(v) => put('openAll', v)} />
   if (view === 'report') return <Report progress={p} onBack={() => show('map')} onPlanet={(id) => go(id, 1)} />
 
+  if (view === 'friend') return <FriendRoom stamps={p.stamps.length} wear={p.wear} onWear={(w) => put('wear', w)} onBack={() => show('map')} />
+
   const up = nextUp(p)
   const NextButton = () => !up ? null
     : up.id ? <button className="next" onClick={() => go(up.id, 1)}>{label(up.id)} 행성으로</button>
       : <button className="next" onClick={() => quizAt(up.quiz)}>{zones[up.quiz].name} 퀴즈 풀기</button>
-  const Stamp = () => fresh.current && <p className="got">오늘의 출석 도장을 받았어요!</p>
+  const gift = rewardAt(p.stamps.length)
+  const Stamp = () => fresh.current && <>
+    <p className="got">오늘의 출석 도장을 받았어요!</p>
+    {gift && <button className="gift" onClick={() => show('friend')}>선물이 왔어요! {gift.name} 써 보기</button>}
+  </>
 
   if (view === 'home') {
     const resume = now && planets[now.id]
     const newbie = p.start === null && !p.done.length && !resume
     return (
       <main className="home">
-        <div className="scene"><Planet letter={resume ? now.id : up?.id || 'm'} /><Rocket /></div>
+        <div className="scene"><Planet letter={resume ? now.id : up?.id || 'm'} /><Rocket wear={p.wear} /></div>
         <h1>파닉스 우주 탐험대</h1>
         <p>{newbie ? '먼저 우주선의 출발 위치를 찾아볼까요?' : `글자 카드 ${p.done.length}장, 출석 도장 ${p.stamps.length}개를 모았어요.`}</p>
         {newbie ? <>
@@ -107,19 +119,19 @@ export default function App() {
 
   if (view === 'placed') return (
     <main className="home">
-      <div className="scene"><Planet letter={zones[round.zone].ids[0]} /><Rocket /></div>
+      <div className="scene"><Planet letter={zones[round.zone].ids[0]} /><Rocket wear={p.wear} /></div>
       <h1>{zones[round.zone].name}에서 출발해요!</h1>
-      <p>{round.all ? '자음 소리를 많이 알고 있네요! 모든 구역이 열렸어요.' : round.zone ? `${zones[round.zone].name}까지 모두 열렸어요. 앞 구역은 언제든 놀러 가도 돼요.` : '첫 구역부터 차근차근 탐험해요.'}</p>
+      <p>{round.all ? '소리를 많이 알고 있네요! 모든 구역이 열렸어요.' : round.zone ? `${zones[round.zone].name}까지 모두 열렸어요. 앞 구역은 언제든 놀러 가도 돼요.` : '첫 구역부터 차근차근 탐험해요.'}</p>
       <button className="next" onClick={() => show('map')}>은하 지도로</button>
     </main>
   )
 
   if (view === 'map') return (
     <main className="map">
-      <header><button className="soft" onClick={() => show('home')}>처음 화면</button><button className="soft" onClick={() => show('album')}>카드 앨범</button><button className="soft" onClick={() => show('report')}>나의 결과표</button></header>
-      <h1>자음 은하</h1>
-      <p>{up ? '가고 싶은 행성을 눌러요.' : '자음 은하를 모두 탐험했어요! 다시 놀러 가도 좋아요.'}</p>
-      {zones.map((z, i) => {
+      <header><button className="soft" onClick={() => show('home')}>처음 화면</button><button className="soft" onClick={() => show('album')}>카드 앨범</button><button className="soft" onClick={() => show('friend')}>친구 꾸미기</button><button className="soft" onClick={() => show('report')}>나의 결과표</button></header>
+      <p>{up ? '가고 싶은 행성을 눌러요.' : '은하를 모두 탐험했어요! 다시 놀러 가도 좋아요.'}</p>
+      {galaxies.map((g) => <Fragment key={g.name}><h1>{g.name}</h1>{g.zones.map((i) => {
+        const z = zones[i]
         const open = isOpen(p, i), ready = quizOpen(p, i), cleared = p.cleared.includes(i)
         return (
           <section key={z.name} className={open ? '' : 'locked'}><h2>{z.name}{cleared && <small>퀴즈 통과</small>}</h2>
@@ -131,7 +143,7 @@ export default function App() {
               : <p className="hint">{open ? `행성을 모두 탐험하면 구역 퀴즈가 열려요. (${z.ids.filter((id) => p.done.includes(id)).length}/${z.ids.length})` : `${zones[i - 1].name} 퀴즈를 통과하면 열려요.`}</p>}
           </section>
         )
-      })}
+      })}</Fragment>)}
       <button className="link" onClick={() => placeAt(0)}>출발 위치 다시 찾기</button>
     </main>
   )
@@ -151,7 +163,7 @@ export default function App() {
       <Card id={now.id} />
       <span className="chip"><Speaker />카드를 누르면 소리가 나요</span>
       <Stamp />
-      <svg className="cheer" viewBox="-40 -58 80 88" aria-hidden="true"><Friend happy /></svg>
+      <FriendPic wear={p.wear} happy />
       <NextButton />
       <button className="soft" onClick={() => { setNow(null); show('map') }}>은하 지도</button>
     </main>
@@ -161,10 +173,10 @@ export default function App() {
     const z = zones[round.zone], next = zones[round.zone + 1]
     return (
       <main className="finish">
-        <svg className="cheer big" viewBox="-40 -58 80 88" aria-hidden="true"><Friend happy={round.pass} /></svg>
+        <FriendPic className="big" wear={p.wear} happy={round.pass} />
         <h1>{round.pass ? `${z.name} 퀴즈 통과!` : '한 번 더 도전해요!'}</h1>
         <p className="score">{quiz.length}문제 중 <b>{round.score}</b>문제를 맞혔어요.</p>
-        <p>{round.pass ? (next ? `${next.name}이 열렸어요!` : '자음 은하의 마지막 구역까지 통과했어요!') : `${ZONE_PASS}문제를 맞히면 통과예요. 아래 행성을 다시 탐험하고 도전해요.`}</p>
+        <p>{round.pass ? (next ? `${next.name}이 열렸어요!` : '마지막 구역까지 모두 통과했어요!') : `${ZONE_PASS}문제를 맞히면 통과예요. 아래 행성을 다시 탐험하고 도전해요.`}</p>
         {round.wrong.length > 0 && <><p>다시 들어 볼 소리</p><div className="chips">{round.wrong.map((id) => <button key={id} lang="en" onClick={() => go(id, 1)} aria-label={`${id} 행성으로 가기`}>{label(id)}</button>)}</div></>}
         <Stamp />
         {round.pass ? <NextButton /> : <button className="next" onClick={() => quizAt(round.zone)}>다시 풀기</button>}
@@ -185,17 +197,23 @@ export default function App() {
   )
 
   const planet = planets[now.id], { step } = now
+  const steps = planet.build ? STEPS : STEPS.slice(0, 4)
+  // 가 본 활동은 위의 이름을 눌러 바로 갈 수 있다. 마친 행성과 '모든 구역 열어 두기'에서는 모두 열린다.
+  const top = p.openAll || p.done.includes(now.id) ? steps.length : now.top || step
+  const jump = (n) => { if (n === step) return; if (n <= top) go(now.id, n); else setTip(`‘${steps[n - 2]}’까지 마치면 ‘${steps[n - 1]}’가 열려요.`) }
   return (
     <main className="activity" style={{ '--pink': zones[zoneOf(now.id)].color }}>
       <header>
         <button className="soft" onClick={() => show('map')}>나가기</button>
-        <ol>{STEPS.map((s, i) => <li key={s} className={i + 1 < step ? 'past' : i + 1 === step ? 'now' : ''} aria-current={i + 1 === step ? 'step' : undefined}>{s}</li>)}</ol>
+        <ol style={{ '--n': steps.length }}>{steps.map((s, i) => <li key={s} className={i + 1 < step ? 'past' : i + 1 === step ? 'now' : ''} aria-current={i + 1 === step ? 'step' : undefined}><button aria-disabled={i + 1 > top} onClick={() => jump(i + 1)}>{s}</button></li>)}</ol>
         {guideButton}
       </header>
+      {tip && <p className="tip" role="status">{tip}</p>}
       {step === 1 && <Listen key={now.id} planet={planet} onDone={() => go(now.id, 2)} />}
       {step === 2 && <Trace key={now.id} planet={planet} onDone={() => go(now.id, 3)} />}
       {step === 3 && <Choose key="letters" title={TITLE} questions={quiz} onAnswer={record} onDone={() => go(now.id, 4)} />}
-      {step === 4 && <Choose key="pictures" title={TITLE} questions={quiz} onAnswer={record} onDone={complete} />}
+      {step === 4 && <Choose key="pictures" title={TITLE} questions={quiz} onAnswer={record} onDone={() => (planet.build ? go(now.id, 5) : complete())} />}
+      {step === 5 && <Build questions={quiz} onDone={complete} />}
     </main>
   )
 }
