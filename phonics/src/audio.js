@@ -8,8 +8,8 @@ export const store = { read, write }
 // 선생님 검수(2026-12-25~27)에서 고른 낱소리 (s와 t는 후보 없이 통과)
 const CHOSEN = { h: 'h-3', m: 'm-2', b: 'b-2', n: 'n-1', d: 'd-1', f: 'f-2', k: 'k-1', p: 'p-1', g: 'g-1', j: 'j-1', w: 'w-1', r: 'r-1', v: 'v-1', y: 'y-1', z: 'z-1', q: 'q-1', x: 'x-1', a: 'a-1', i: 'i-1', o: 'o-1', e: 'e-1', l: 'l-8', u: 'u-4' }
 // 아직 검수할 소리와 그 후보. 확정되면 CHOSEN으로 옮기고 여기서 뺀다.
-export const OPEN = {}
-export const PICKS = 'phonics-pick-6'
+export const OPEN = { sh: ['sh-2', 'sh-1'], ch: ['ch-1', 'ch-2'], th: ['th-1', 'th-2', 'th-3'], th2: ['th2-1', 'th2-2'], ng: ['ng-3', 'ng-1', 'ng-2'], shoe: ['shoe', 'shoe-2'], chair: ['chair', 'chair-2'], cheese: ['cheese', 'cheese-2'], lunch: ['lunch', 'lunch-2'], chin: ['chin', 'chin-2'], three: ['three', 'three-2'], bath: ['bath', 'bath-2'], tooth: ['tooth', 'tooth-2'], thumb: ['thumb', 'thumb-2'], this: ['this', 'this-2'], that: ['that', 'that-2'], song: ['song', 'song-2'], ship: ['ship'], shop: ['shop'], chip: ['chip'], clock: ['clock'], kick: ['kick'] }
+export const PICKS = 'phonics-pick-7'
 function resolve(name) {
   if (!OPEN[name]) return CHOSEN[name] || name
   const picked = (read(PICKS) || {})[name] // 검수 화면에서 고른 소리는 바로 쓴다

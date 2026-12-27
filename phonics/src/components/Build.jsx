@@ -1,15 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { play } from '../audio.js'
-import { planets } from '../planets.js'
+import { soundIn, split } from '../planets.js'
 import { Picture, Speaker, wordKo } from './Pictures.jsx'
 
-const sound = (l) => planets[l].sound
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 
 // 활동 5: 소리 합쳐 단어 만들기. 글자 카드를 누르거나 끌어 빈칸에 놓는다.
 export default function Build({ questions, onDone }) {
   const [n, setN] = useState(0)
-  const [slots, setSlots] = useState([null, null, null]) // 칸마다 놓인 카드의 번호(tray 위치)
+  const [slots, setSlots] = useState(() => split(questions[0].word).map(() => null)) // 칸마다 놓인 카드의 번호(tray 위치)
   const [bad, setBad] = useState([]) // 다시 볼 칸
   const [tries, setTries] = useState(0)
   const [solved, setSolved] = useState(false)
@@ -17,6 +16,8 @@ export default function Build({ questions, onDone }) {
   const [drag, setDrag] = useState(null) // { card, x, y }
   const start = useRef(null), dragged = useRef(false), slotEls = useRef([]), alive = useRef(true), run = useRef(0)
   const { word, tray } = questions[n]
+  const answer = split(word)
+  const sound = (l) => soundIn(l, word)
   const full = slots.every((s) => s !== null)
 
   useEffect(() => { alive.current = true; return () => { alive.current = false } }, [])
@@ -55,14 +56,14 @@ export default function Build({ questions, onDone }) {
     const made = slots.map((c) => tray[c])
     if (made.join('') === word) { setSolved(true); blend(made, word); return }
     if (tries >= 1) { // 두 번 틀리면 정답을 보여 준다
-      setSlots([...word].map((l) => tray.indexOf(l))); setBad([]); setTries(2); setSolved(true); blend([...word], word); return
+      setSlots(answer.map((l) => tray.indexOf(l))); setBad([]); setTries(2); setSolved(true); blend(answer, word); return
     }
-    setTries(1); setBad([0, 1, 2].filter((i) => made[i] !== word[i])); blend(made, word)
+    setTries(1); setBad(answer.map((_, i) => i).filter((i) => made[i] !== answer[i])); blend(made, word)
   }
   const next = () => {
     run.current++
     if (n + 1 >= questions.length) return onDone()
-    setSlots([null, null, null]); setBad([]); setTries(0); setSolved(false); setLit(null); setN(n + 1)
+    setSlots(split(questions[n + 1].word).map(() => null)); setBad([]); setTries(0); setSolved(false); setLit(null); setN(n + 1)
   }
 
   // 끌기: 조금이라도 움직이면 끌기로, 아니면 누르기로 본다
@@ -94,10 +95,10 @@ export default function Build({ questions, onDone }) {
       <h1>소리를 합쳐 단어를 만들어요</h1>
       <p className="count">{n + 1} / {questions.length}</p>
       <button className="target" onClick={() => { run.current++; setLit(null); play(word) }} aria-label={`${wordKo(word)}, 단어 듣기`}><Picture word={word} /><Speaker /></button>
-      <div className="slots">
+      <div className="slots" style={{ '--n': answer.length }}>
         {slots.map((c, i) => (
           <button key={i} ref={(el) => { slotEls.current[i] = el }} data-slot={i} className={`slot ${lit === i || lit === 'all' ? 'lit' : ''} ${bad.includes(i) ? 'bad' : ''} ${solved ? 'right' : ''}`} onClick={() => takeOut(i)} aria-label={c === null ? `${i + 1}번째 빈칸` : `${i + 1}번째 칸, ${tray[c]}`}>
-            {c !== null && <span lang="en">{tray[c]}</span>}{bad.includes(i) && <span className="mark">△</span>}
+            {c !== null && <span className={tray[c].length > 1 ? 'two' : ''} lang="en">{tray[c]}</span>}{bad.includes(i) && <span className="mark">△</span>}
           </button>
         ))}
       </div>
@@ -105,7 +106,7 @@ export default function Build({ questions, onDone }) {
         {tray.map((l, i) => (
           <button key={i} data-card={l} className={`tile ${drag?.card === i ? 'drag' : ''}`} style={drag?.card === i ? { transform: `translate(${drag.x}px,${drag.y}px)` } : undefined} disabled={slots.includes(i) || solved}
             onPointerDown={down(i)} onPointerMove={move} onPointerUp={up} onPointerCancel={stopDrag} onClick={click(i)} aria-label={`글자 카드 ${l}`}>
-            <span className="option" lang="en">{l}</span>
+            <span className={l.length > 1 ? 'option two' : 'option'} lang="en">{l}</span>
           </button>
         ))}
       </div>

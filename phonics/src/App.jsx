@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { play, stopAll, store } from './audio.js'
-import { buildQuiz, galaxies, letterQuiz, order, PLACE_PASS, pictureQuiz, placement, planets, ZONE_PASS, zoneOf, zoneQuiz, zones } from './planets.js'
+import { buildQuiz, galaxies, gameReady, gameRounds, letterQuiz, order, PLACE_PASS, pictureQuiz, placement, planets, ZONE_PASS, zoneOf, zoneQuiz, zones } from './planets.js'
 import { groupName, groups } from './alphabet.js'
 import { rewardAt } from './rewards.js'
 import { addAnswer, dayKey, isOpen, load, nextUp, quizOpen, save } from './progress.js'
@@ -10,11 +10,12 @@ import Trace from './components/Trace.jsx'
 import Choose from './components/Choose.jsx'
 import Build from './components/Build.jsx'
 import Alphabet from './components/Alphabet.jsx'
+import Meteor from './components/Meteor.jsx'
 import FriendRoom from './components/FriendRoom.jsx'
 import Report from './components/Report.jsx'
 import Review from './components/Review.jsx'
 
-const STEPS = ['말하기', '쓰기', '글자 찾기', '그림 찾기', '단어 만들기'] // 단어 만들기는 모음 행성에만 있다
+const STEPS = ['말하기', '쓰기', '글자 찾기', '그림 찾기', '단어 만들기'] // 단어 만들기는 모음과 이중자음 행성에만 있다
 const TITLE = { letter: '어떤 글자의 소리일까요?', sound: '이 글자의 소리는 무엇일까요?', picture: '같은 소리로 시작하는 그림은?', pictureEnd: '같은 소리로 끝나는 그림은?', pictureMid: '같은 소리가 들어 있는 그림은?' }
 const label = (id) => planets[id].show[1]
 
@@ -22,13 +23,13 @@ const Card = ({ id }) => {
   const p = planets[id]
   return (
     <button className="card" onClick={() => play(p.sound, p.words[0])} aria-label={`${id} 카드 소리 듣기`}>
-      <span className="letters" lang="en">{p.show.join(' ')}</span><Picture word={p.words[0]} /><Word word={p.words[0]} planet={p} />
+      <span className="letters" lang="en">{p.title}</span><Picture word={p.words[0]} /><Word word={p.words[0]} planet={p} />
     </button>
   )
 }
 
 export default function App() {
-  // view: home | place | placed | map | album | friend | report | review | alpha | alphadone | play | finish | quiz | result
+  // view: home | place | placed | map | album | friend | report | review | alpha | alphadone | game | gamedone | play | finish | quiz | result
   const [view, setView] = useState(location.hash === '#review' ? 'review' : 'home')
   const [now, setNow] = useState(store.read('phonics-now')) // 하던 활동 { id, step: 1~5, top: 이 행성에서 가 본 가장 먼 단계 }
   const [p, setP] = useState(load)
@@ -70,6 +71,10 @@ export default function App() {
     stamp(); show('alphadone')
     play({ say: '참 잘했어요! 글자 이름을 읽었어요.' })
   }
+
+  // 복습 미니게임: 별똥별 터뜨리기
+  const gameAt = () => { setQuiz(gameRounds(p.done, p.stats)); setRound({ game: Date.now() }); show('game') }
+  const gameDone = (score) => { stamp(); setRound((r) => ({ ...r, score })); show('gamedone'); play({ say: '별똥별을 모두 터뜨렸어요! 정말 잘했어요.' }) }
 
   // 진단 퀴즈: 통과하지 못한 첫 구역이 출발 위치
   const placeAt = (zone) => { setQuiz(placement(zone)); setRound({ zone }); show('place') }
@@ -147,6 +152,9 @@ export default function App() {
         <p className="hint">글자 이름을 먼저 읽어 봐요. 이미 알면 건너뛰어도 돼요.</p>
         <div className="chips alpha">{groups.map((_, i) => <button key={i} lang="en" className={p.alpha.includes(i) ? 'done' : ''} onClick={() => alphaAt(i)} aria-label={`알파벳 ${groupName(i)}${p.alpha.includes(i) ? ', 완료' : ''}`}>{groupName(i)}</button>)}</div>
       </section>
+      <section><h1>별똥별 놀이터</h1>
+        {gameReady(p.done) ? <button className="next" onClick={gameAt}>별똥별 터뜨리기</button> : <p className="hint">행성을 3개 탐험하면 배운 소리로 게임을 할 수 있어요.</p>}
+      </section>
       {galaxies.map((g) => <Fragment key={g.name}><h1>{g.name}</h1>{g.zones.map((i) => {
         const z = zones[i]
         const open = isOpen(p, i), ready = quizOpen(p, i), cleared = p.cleared.includes(i)
@@ -198,6 +206,17 @@ export default function App() {
     </main>
   )
 
+  if (view === 'gamedone') return (
+    <main className="finish">
+      <FriendPic className="big" wear={p.wear} happy />
+      <h1>별똥별을 모두 터뜨렸어요!</h1>
+      <p className="score">{quiz.length}개 중 <b>{round.score}</b>개를 한 번에 맞혔어요.</p>
+      <Stamp />
+      <button className="next" onClick={gameAt}>한 판 더 하기</button>
+      <button className="soft" onClick={() => show('map')}>은하 지도</button>
+    </main>
+  )
+
   if (view === 'result') {
     const z = zones[round.zone], next = zones[round.zone + 1]
     return (
@@ -215,6 +234,12 @@ export default function App() {
   }
 
   const guideButton = <button className="soft" aria-pressed={guide} onClick={toggle}>안내 말 {guide ? '켜짐' : '꺼짐'}</button>
+  if (view === 'game') return (
+    <main className="activity game">
+      <header><button className="soft" onClick={() => show('map')}>그만하기</button>{guideButton}</header>
+      <Meteor key={round.game} rounds={quiz} onAnswer={record} onDone={gameDone} />
+    </main>
+  )
   if (view === 'alpha') return (
     <main className="activity" style={{ '--pink': '#c4588f' }}>
       <header><button className="soft" onClick={() => show('map')}>그만하기</button>{guideButton}</header>

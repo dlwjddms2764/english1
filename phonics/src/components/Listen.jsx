@@ -62,7 +62,7 @@ export default function Listen({ planet, onDone }) {
     <>
       <h1>듣고 따라 말해요</h1>
       <button className="bigletter" onClick={() => hear('m', planet.sound)} aria-label={`${planet.id} 소리 듣기`}>
-        <span className="letters" lang="en">{planet.show[0]} {planet.show[1]}</span>
+        <span className="letters" lang="en">{planet.title}</span>
         <span className={active === 'm' ? 'chip on' : 'chip'}><Speaker />소리 듣기</span>
       </button>
       <p className="hint">{planet.hint}</p>
@@ -73,6 +73,7 @@ export default function Listen({ planet, onDone }) {
           </button>
         ))}
       </div>
+      {planet.also && <div className="also"><p>{planet.also.hint}</p>{planet.also.words.map((w) => <button key={w} className={active === w ? 'chip on' : 'chip'} onClick={() => hear(w, planet.also.sound, w)} aria-label={`${w}, ${wordKo(w)} 듣기`}><Speaker /><Word word={w} planet={planet} /></button>)}</div>}
       <div className="recorder">
         {rec === 'recording'
           ? <button className="rec live" onClick={stop}><i />녹음 중… 다 했으면 누르세요</button>

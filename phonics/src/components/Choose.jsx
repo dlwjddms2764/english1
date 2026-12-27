@@ -22,7 +22,7 @@ export default function Choose({ title, questions, mode = 'learn', onAnswer, onD
   const ask = () => {
     if (kind === 'letter') return play({ say: '이 소리를 내는 글자를 골라요.' }, target)
     if (kind === 'sound') return play({ say: '스피커를 눌러 보고, 이 글자의 소리를 골라요.' })
-    return play({ say: `${planet.atEnd ? '이 소리로 끝나는' : planet.vowel ? '이 소리가 들어 있는' : '이 소리로 시작하는'} 그림을 찾아요.` }, target)
+    return play({ say: `${planet.atEnd ? '이 소리로 끝나는' : planet.vowel || planet.digraph ? '이 소리가 들어 있는' : '이 소리로 시작하는'} 그림을 찾아요.` }, target)
   }
   useEffect(() => { ask() }, [n])
 
@@ -52,10 +52,10 @@ export default function Choose({ title, questions, mode = 'learn', onAnswer, onD
 
   return (
     <>
-      <h1>{kind !== 'picture' ? title[kind] : planet.atEnd ? title.pictureEnd : planet.vowel ? title.pictureMid : title.picture}</h1>
+      <h1>{kind !== 'picture' ? title[kind] : planet.atEnd ? title.pictureEnd : planet.vowel || planet.digraph ? title.pictureMid : title.picture}</h1>
       <p className="count">{n + 1} / {questions.length}</p>
       {kind === 'sound'
-        ? <div className="bigletter"><span className="letters" lang="en">{mode === 'test' ? planet.show.join(' ') : show(planet.id)}</span></div>
+        ? <div className="bigletter"><span className="letters" lang="en">{mode === 'test' ? planet.title : show(planet.id)}</span></div>
         : <button className="listen" onClick={() => play(target)} aria-label="소리 다시 듣기"><Speaker /></button>}
       <div className="row3">
         {q.options.map((o, i) => {

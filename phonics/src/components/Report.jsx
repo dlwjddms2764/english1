@@ -25,7 +25,7 @@ export default function Report({ progress: p, onBack, onPlanet }) {
       <h2>잘하는 소리</h2>
       {good.length ? <Letters ids={good} /> : <p>문제를 풀면 여기에 나와요.</p>}
       <h2>{m + 1}월 출석 도장</h2>
-      <p>행성을 하나 마치거나 구역 퀴즈를 끝까지 풀면 도장을 받아요. 이번 달에 {month}개 받았어요.</p>
+      <p>행성을 하나 마치거나, 구역 퀴즈나 별똥별 게임을 끝까지 하면 도장을 받아요. 이번 달에 {month}개 받았어요.</p>
       <div className="calendar" role="img" aria-label={`${m + 1}월 출석 ${month}일`}>
         {['일', '월', '화', '수', '목', '금', '토'].map((d) => <b key={d}>{d}</b>)}
         {[...Array(blanks)].map((_, i) => <i key={i} />)}

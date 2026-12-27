@@ -13,18 +13,20 @@ function sample(d) {
 
 // 활동 2: 획순대로 따라 쓰기. 대문자 다음에 소문자.
 export default function Trace({ planet, onDone }) {
-  const [size, setSize] = useState('upper')
+  const [size, setSize] = useState(planet.strokes.upper ? 'upper' : 'lower')
   const [pos, setPos] = useState({ stroke: 0, at: 0 })
   const live = useRef(pos), down = useRef(false), svg = useRef(null)
   const paths = useMemo(() => planet.strokes[size].map(sample), [planet, size])
   const done = pos.stroke >= paths.length
+  const wide = planet.strokes.upper ? 300 : 440 // 두 글자는 넓은 종이에 쓴다. 화면에서는 작아지므로 그만큼 더 봐준다.
+  const near = (NEAR * wide) / 300
 
   const move = (p) => { live.current = p; setPos(p) }
   const reset = () => move({ stroke: 0, at: 0 })
 
   useEffect(() => {
     reset()
-    play({ say: size === 'upper' ? '노란 점에서 시작해, 대문자를 따라 써 보세요.' : '이번에는 소문자를 써 보세요.' })
+    play({ say: size === 'upper' ? '노란 점에서 시작해, 대문자를 따라 써 보세요.' : planet.strokes.upper ? '이번에는 소문자를 써 보세요.' : '노란 점에서 시작해, 두 글자를 이어서 써 보세요.' })
   }, [size])
 
   const point = (e) => {
@@ -37,7 +39,7 @@ export default function Trace({ planet, onDone }) {
     const pts = paths[stroke]
     if (pts.length <= 3) { // 점 찍기
       const [x, y] = point(e)
-      if (Math.hypot(pts[0][0] - x, pts[0][1] - y) > NEAR) return
+      if (Math.hypot(pts[0][0] - x, pts[0][1] - y) > near) return
       at = pts.length
     }
     // 빨리 그으면 중간 점이 빠지므로 브라우저가 모아 둔 점까지 모두 쓴다
@@ -45,7 +47,7 @@ export default function Trace({ planet, onDone }) {
     for (const ev of events.length ? events : [e]) {
       const [x, y] = point(ev)
       // 바로 앞의 짧은 구간만 살펴 획을 건너뛰지 못하게 한다
-      let best = -1, d = NEAR
+      let best = -1, d = near
       for (let i = at; i < Math.min(at + 9, pts.length); i++) {
         const k = Math.hypot(pts[i][0] - x, pts[i][1] - y)
         if (k < d) { d = k; best = i }
@@ -70,10 +72,10 @@ export default function Trace({ planet, onDone }) {
 
   return (
     <>
-      <h1>{size === 'upper' ? '대문자를' : '소문자를'} 따라 써요</h1>
+      <h1>{size === 'upper' ? '대문자를' : planet.strokes.upper ? '소문자를' : '두 글자를'} 따라 써요</h1>
       <div className="paper">
-        <svg ref={svg} viewBox={`0 0 300 ${/[gjpqy]/.test(planet.id) && size === 'lower' ? 312 : 260}`} onPointerDown={press} onPointerMove={follow} onPointerUp={lift} onPointerCancel={lift} role="img" aria-label={`${size === 'upper' ? '대문자' : '소문자'} ${planet.id} 따라 쓰기`}>
-          <path d="M10 40H290M10 220H290" stroke="#e5c9b4" strokeWidth="2" /><path d="M10 105H290" stroke="#e5c9b4" strokeWidth="2" strokeDasharray="8 8" />
+        <svg ref={svg} className={wide > 300 ? 'wide' : ''} viewBox={`0 0 ${wide} ${/[gjpqy]/.test(planet.id) && size === 'lower' ? 312 : 260}`} onPointerDown={press} onPointerMove={follow} onPointerUp={lift} onPointerCancel={lift} role="img" aria-label={`${size === 'upper' ? '대문자' : '소문자'} ${planet.id} 따라 쓰기`}>
+          <path d={`M10 40H${wide - 10}M10 220H${wide - 10}`} stroke="#e5c9b4" strokeWidth="2" /><path d={`M10 105H${wide - 10}`} stroke="#e5c9b4" strokeWidth="2" strokeDasharray="8 8" />
           <g fill="none" strokeLinecap="round" strokeLinejoin="round">
             {planet.strokes[size].map((d) => <path key={d} d={d} stroke="#f3dccb" strokeWidth="30" />)}
             {paths.map((p, i) => (i < pos.stroke || (i === pos.stroke && pos.at > 0)) && <polyline key={i} points={line(i < pos.stroke ? p : p.slice(0, pos.at + 1))} style={{ stroke: "var(--pink)" }} className="ink" strokeWidth="26" />)}

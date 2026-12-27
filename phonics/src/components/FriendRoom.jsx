@@ -18,7 +18,7 @@ export default function FriendRoom({ stamps, wear, onWear, onBack }) {
           </button>
         )
       })}</div>
-      <p className="hint">알파벳 한 묶음이나 행성 하나를 마치거나, 구역 퀴즈를 끝까지 풀면 하루에 도장을 1개 받아요.</p>
+      <p className="hint">알파벳 한 묶음이나 행성 하나를 마치거나, 구역 퀴즈나 별똥별 게임을 끝까지 하면 하루에 도장을 1개 받아요.</p>
     </main>
   )
 }
