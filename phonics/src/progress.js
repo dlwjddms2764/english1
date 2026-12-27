@@ -2,13 +2,14 @@ import { store } from './audio.js'
 import { order, zones } from './planets.js'
 
 // 학습 기록. 1차에서는 이 기기에만 저장한다.
-const K = { done: 'phonics-done', cleared: 'phonics-cleared', start: 'phonics-start', stats: 'phonics-stats', stamps: 'phonics-stamps', openAll: 'phonics-open-all', wear: 'phonics-wear' }
+const K = { done: 'phonics-done', cleared: 'phonics-cleared', start: 'phonics-start', stats: 'phonics-stats', stamps: 'phonics-stamps', openAll: 'phonics-open-all', wear: 'phonics-wear', alpha: 'phonics-alpha' }
 export const load = () => ({
   done: store.read(K.done) || [], // 완료한 행성(글자)
   cleared: store.read(K.cleared) || [], // 퀴즈를 통과한 구역 번호(0부터)
   start: store.read(K.start), // 진단 퀴즈로 정한 시작 구역. 아직 안 정했으면 null
   stats: store.read(K.stats) || {}, // 글자별 최근 답 { m: [1, 0, 1] } (1 = 첫 번에 맞힘)
   stamps: store.read(K.stamps) || [], // 출석한 날 'YYYY-MM-DD'
+  alpha: store.read(K.alpha) || [], // 마친 알파벳 묶음 번호
   openAll: store.read(K.openAll) === true,
   wear: store.read(K.wear) || {}, // 우주 친구가 쓰고 있는 소품 { 자리: 소품 }
 })

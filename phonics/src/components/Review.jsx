@@ -4,12 +4,15 @@ import { Picture, wordKo } from './Pictures.jsx'
 import VoiceRecorder from './VoiceRecorder.jsx'
 
 const items = Object.keys(OPEN)
+const ABC = [...'abcdefghijklmnopqrstuvwxyz']
 const isSound = (n) => n.length === 1
 
 // 선생님 검수 화면: 아직 확정되지 않은 소리(OPEN)만 보여 주고, 결과를 한 번에 보낸다.
 export default function Review({ onBack, openAll, onOpenAll }) {
   const [pick, setPick] = useState(store.read(PICKS) || {})
   const [memo, setMemo] = useState(store.read('phonics-memo-4') || '')
+  const [names, setNames] = useState(store.read('phonics-names-bad') || []) // 어색한 글자 이름
+  const [heard, setHeard] = useState(null)
   const [rec, setRec] = useState(null)
   const [db, setDb] = useState(null)
   const [message, setMessage] = useState('')
@@ -19,14 +22,14 @@ export default function Review({ onBack, openAll, onOpenAll }) {
   const choose = (n, v) => { const p = { ...pick, [n]: v }; setPick(p); store.write(PICKS, p) }
   const left = items.filter((n) => !pick[n])
   const label = (n) => (pick[n] === 'take' ? '직접 녹음' : pick[n] === 'none' ? '모두 어색함' : pick[n] ? `${OPEN[n].indexOf(pick[n]) + 1}번` : '아직')
-  const text = `[단모음 소리 검수]\n${items.map((n) => `${n}: ${label(n)}`).join('\n')}\n의견: ${memo || '없음'}`
+  const text = `[단모음 소리 검수]\n${items.map((n) => `${n}: ${label(n)}`).join('\n')}\n어색한 글자 이름: ${names.join(', ') || '없음'}\n의견: ${memo || '없음'}`
 
   const send = async () => {
     setSending(true); setMessage('보내는 중…')
     try {
       const sentAt = new Date().toISOString()
       for (const n of items.filter((i) => pick[i] === 'take')) await db.doc(`recordings/${n}`).set({ audio: store.read(`phonics-take-${n}`), sentAt })
-      await db.doc('recordings/_result-4').set({ pick: Object.fromEntries(items.map((n) => [n, pick[n] || null])), memo, sentAt })
+      await db.doc('recordings/_result-4').set({ pick: Object.fromEntries(items.map((n) => [n, pick[n] || null])), names, memo, sentAt })
       setMessage('보냈어요! 대화창에 “검수 보냈어요”라고 알려 주세요.')
     } catch { setMessage('보내지 못했어요. 인터넷을 확인하고 다시 눌러 주세요. 고른 내용은 이 기기에 남아 있어요.') }
     setSending(false)
@@ -51,6 +54,10 @@ export default function Review({ onBack, openAll, onOpenAll }) {
           {rec === n && <VoiceRecorder sound={n} onChoose={() => choose(n, 'take')} />}
         </article>
       ))}
+      <h2>알파벳 이름</h2>
+      <p>글자를 누르면 이름이 나와요. 어색한 것만 ‘어색해요’를 눌러 표시해 주세요. 표시가 없으면 좋은 것으로 알게요.</p>
+      <div className="chips">{ABC.map((l) => <button key={l} lang="en" className={names.includes(l) ? 'bad' : ''} aria-pressed={heard === l} onClick={() => { setHeard(l); play(`name-${l}`) }}>{l.toUpperCase()}</button>)}</div>
+      <div className="item"><b>{heard ? `${heard.toUpperCase()} 이름` : '글자를 먼저 눌러요'}</b><button disabled={!heard} aria-pressed={names.includes(heard)} onClick={() => { const v = names.includes(heard) ? names.filter((x) => x !== heard) : [...names, heard]; setNames(v); store.write('phonics-names-bad', v) }}>어색해요</button></div>
       <h2>확인용 설정</h2>
       <div className="item"><b>모든 구역 열어 두기</b><button aria-pressed={openAll} onClick={() => onOpenAll(!openAll)}>{openAll ? '켜짐' : '꺼짐'}</button></div>
       <p>켜면 이 기기에서는 퀴즈를 통과하지 않아도 모든 행성과 구역 퀴즈를 해 볼 수 있어요.</p>

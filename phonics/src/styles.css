@@ -126,3 +126,7 @@ dt{font-size:16px}dd{margin:0;font-size:38px;line-height:1.2;color:#c43556}dd sm
 li button{width:100%;min-height:44px;padding:0;font:inherit;color:inherit;background:none;border:0;box-shadow:none}
 li button[aria-disabled=true]{cursor:default}
 .tip{background:var(--sun);color:var(--ink);border-radius:18px;padding:8px 18px;font-size:18px}
+.chips button[aria-pressed=true]{outline:4px solid var(--sun)}
+.chips .bad{background:#e9b7a8}
+.chips.alpha{justify-content:center}.chips.alpha button{min-height:52px;font-size:22px}.chips.alpha .done{background:#c9f2dd;outline:4px solid #3fae83}
+.activity .chips{justify-content:center}
