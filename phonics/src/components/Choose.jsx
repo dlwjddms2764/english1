@@ -22,7 +22,7 @@ export default function Choose({ title, questions, mode = 'learn', onAnswer, onD
   const ask = () => {
     if (kind === 'letter') return play({ say: '이 소리를 내는 글자를 골라요.' }, target)
     if (kind === 'sound') return play({ say: '스피커를 눌러 보고, 이 글자의 소리를 골라요.' })
-    return play({ say: `${planet.atEnd ? '이 소리로 끝나는' : planet.vowel || planet.digraph ? '이 소리가 들어 있는' : '이 소리로 시작하는'} 그림을 찾아요.` }, target)
+    return play({ say: `${planet.atEnd ? '이 소리로 끝나는' : planet.inside ? '이 소리가 들어 있는' : '이 소리로 시작하는'} 그림을 찾아요.` }, target)
   }
   useEffect(() => { ask() }, [n])
 
@@ -52,7 +52,7 @@ export default function Choose({ title, questions, mode = 'learn', onAnswer, onD
 
   return (
     <>
-      <h1>{kind !== 'picture' ? title[kind] : planet.atEnd ? title.pictureEnd : planet.vowel || planet.digraph ? title.pictureMid : title.picture}</h1>
+      <h1>{kind !== 'picture' ? title[kind] : planet.atEnd ? title.pictureEnd : planet.inside ? title.pictureMid : title.picture}</h1>
       <p className="count">{n + 1} / {questions.length}</p>
       {kind === 'sound'
         ? <div className="bigletter"><span className="letters" lang="en">{mode === 'test' ? planet.title : show(planet.id)}</span></div>
@@ -63,7 +63,7 @@ export default function Choose({ title, questions, mode = 'learn', onAnswer, onD
           const label = kind === 'letter' ? show(o) : kind === 'sound' ? `소리 ${i + 1}` : `${o}, ${wordKo(o)}`
           return (
             <button key={o} data-option={o} className={`tile ${state}`} aria-pressed={picked === o} aria-label={label} aria-disabled={solved || wrong.includes(o)} onClick={() => pick(o)}>
-              {kind === 'letter' && <span className="option" lang="en">{show(o)}</span>}
+              {kind === 'letter' && <span className={show(o).length > 2 ? 'option long' : 'option'} lang="en">{show(o)}</span>}
               {kind === 'sound' && <Speaker />}
               {kind === 'picture' && <Picture word={o} />}
               {kind === 'sound' && <span className="word">{i + 1}</span>}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { play } from '../audio.js'
-import { soundIn, split } from '../planets.js'
+import { magicVowel, soundIn, split } from '../planets.js'
 import { Picture, Speaker, wordKo } from './Pictures.jsx'
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -12,12 +12,14 @@ export default function Build({ questions, onDone }) {
   const [bad, setBad] = useState([]) // 다시 볼 칸
   const [tries, setTries] = useState(0)
   const [solved, setSolved] = useState(false)
-  const [lit, setLit] = useState(null) // 지금 소리 나는 칸, 'all'은 단어 전체
+  const [lit, setLit] = useState(null) // 지금 소리 나는 칸들, 'all'은 단어 전체
   const [drag, setDrag] = useState(null) // { card, x, y }
   const start = useRef(null), dragged = useRef(false), slotEls = useRef([]), alive = useRef(true), run = useRef(0)
   const { word, tray } = questions[n]
   const answer = split(word)
-  const sound = (l) => soundIn(l, word)
+  const sound = (l) => soundIn(l, word) // 소리 없는 e는 null
+  const magic = magicVowel(word)
+  const say = (l) => play(sound(l) || { say: '끝에 붙은 e는 소리를 내지 않아요.' })
   const full = slots.every((s) => s !== null)
 
   useEffect(() => { alive.current = true; return () => { alive.current = false } }, [])
@@ -27,7 +29,8 @@ export default function Build({ questions, onDone }) {
   const blend = async (letters, then) => {
     const mine = ++run.current
     for (const [i, l] of letters.entries()) {
-      setLit(i)
+      if (!sound(l)) continue
+      setLit(l === magic ? [i, letters.lastIndexOf('e')] : [i]) // 소리 없는 e는 앞의 모음과 함께 반짝인다
       const ended = await play(sound(l))
       if (!ended || !alive.current || mine !== run.current) { if (alive.current && mine === run.current) setLit(null); return }
       await wait(120)
@@ -43,12 +46,12 @@ export default function Build({ questions, onDone }) {
     run.current++; setLit(null)
     const s = slots.map((c) => (c === card ? null : c))
     s[at] = card
-    setSlots(s); setBad([]); play(sound(tray[card]))
+    setSlots(s); setBad([]); say(tray[card])
   }
   const takeOut = (i) => {
     if (slots[i] === null) return
     run.current++; setLit(null)
-    if (solved) { play(sound(tray[slots[i]])); return }
+    if (solved) { say(tray[slots[i]]); return }
     setSlots(slots.map((c, k) => (k === i ? null : c))); setBad([])
   }
 
@@ -88,7 +91,7 @@ export default function Build({ questions, onDone }) {
   const click = (card) => () => { if (!dragged.current) put(card); dragged.current = false }
 
   const status = solved ? (tries >= 2 ? '이렇게 만들어요. 소리를 이어서 들어 보세요.' : '소리를 합쳐 단어를 만들었어요!')
-    : bad.length ? '표시된 칸을 다시 들어 볼까요? 칸을 누르면 카드가 빠져요.' : ''
+    : bad.length ? '표시된 칸을 다시 들어 볼까요? 칸을 누르면 카드가 빠져요.' : magic ? '끝에 붙은 e는 소리가 없어요. 앞의 모음이 자기 이름을 말해요.' : ''
 
   return (
     <>
@@ -97,7 +100,7 @@ export default function Build({ questions, onDone }) {
       <button className="target" onClick={() => { run.current++; setLit(null); play(word) }} aria-label={`${wordKo(word)}, 단어 듣기`}><Picture word={word} /><Speaker /></button>
       <div className="slots" style={{ '--n': answer.length }}>
         {slots.map((c, i) => (
-          <button key={i} ref={(el) => { slotEls.current[i] = el }} data-slot={i} className={`slot ${lit === i || lit === 'all' ? 'lit' : ''} ${bad.includes(i) ? 'bad' : ''} ${solved ? 'right' : ''}`} onClick={() => takeOut(i)} aria-label={c === null ? `${i + 1}번째 빈칸` : `${i + 1}번째 칸, ${tray[c]}`}>
+          <button key={i} ref={(el) => { slotEls.current[i] = el }} data-slot={i} className={`slot ${lit === 'all' || lit?.includes(i) ? 'lit' : ''} ${bad.includes(i) ? 'bad' : ''} ${solved ? 'right' : ''}`} onClick={() => takeOut(i)} aria-label={c === null ? `${i + 1}번째 빈칸` : `${i + 1}번째 칸, ${tray[c]}`}>
             {c !== null && <span className={tray[c].length > 1 ? 'two' : ''} lang="en">{tray[c]}</span>}{bad.includes(i) && <span className="mark">△</span>}
           </button>
         ))}

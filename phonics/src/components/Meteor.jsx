@@ -37,7 +37,7 @@ export default function Meteor({ rounds, onAnswer, onDone }) {
           <button key={l} data-meteor={l} className={`meteor ${hit && l === q.id ? 'pop' : ''} ${wrong.includes(l) || (hit && l !== q.id) ? 'dim' : ''}`} aria-disabled={hit || wrong.includes(l)} aria-label={`별똥별 ${planets[l].show[1]}`}
             style={{ '--x': i, '--count': q.options.length, '--late': `${-[2.2, 0.4, 3.1, 1.3][i]}s` }} onPointerDown={() => tap(l)} onClick={(e) => e.detail === 0 && tap(l)}>
             <svg viewBox="0 0 100 140" aria-hidden="true"><path d="M22 76Q30 30 24 2 44 26 50 8 56 26 76 2q-6 28 2 74Z" fill="#ff9d3c" /><path d="M34 76q6-28 4-50 12 16 12 4 2 12 12-4-2 22 4 50Z" fill="#ffe28a" /><circle cx="50" cy="94" r="42" fill="#fff3da" /><path d="M78 63a42 42 0 0 1-56 62 46 46 0 0 0 56-62Z" fill="#e8cfa4" /></svg>
-            <span lang="en">{planets[l].show[1]}</span>
+            <span className={l.length > 2 ? 'long' : ''} lang="en">{planets[l].show[1]}</span>
           </button>
         ))}
       </div>

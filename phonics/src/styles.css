@@ -142,3 +142,5 @@ li button[aria-disabled=true]{cursor:default}
 @media(prefers-reduced-motion:reduce){.meteor{animation:none;top:calc(12% + var(--x)*12%)}.meteor.pop svg,.meteor.pop span{animation:none}}
 .slot .two{font-size:clamp(36px,11.5vw,52px)}.tray .option.two{font-size:clamp(31px,9.4vw,40px)}
 .item .picture{background:var(--paper);border-radius:12px;padding:3px}
+.globe .long{font-size:32px;letter-spacing:-.02em}.option.long{font-size:clamp(38px,11.5vw,58px);line-height:1.6}.meteor .long{font-size:clamp(26px,7.4vw,36px);bottom:19%}
+.item.one{flex-wrap:nowrap}.item.one b{flex:1 1 60px;line-height:1.15}.item.one small{display:block}

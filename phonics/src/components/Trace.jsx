@@ -18,7 +18,7 @@ export default function Trace({ planet, onDone }) {
   const live = useRef(pos), down = useRef(false), svg = useRef(null)
   const paths = useMemo(() => planet.strokes[size].map(sample), [planet, size])
   const done = pos.stroke >= paths.length
-  const wide = planet.strokes.upper ? 300 : 440 // 두 글자는 넓은 종이에 쓴다. 화면에서는 작아지므로 그만큼 더 봐준다.
+  const wide = planet.paper || 300 // 두 글자는 넓은 종이에 쓴다. 화면에서는 작아지므로 그만큼 더 봐준다.
   const near = (NEAR * wide) / 300
 
   const move = (p) => { live.current = p; setPos(p) }
@@ -76,6 +76,7 @@ export default function Trace({ planet, onDone }) {
       <div className="paper">
         <svg ref={svg} className={wide > 300 ? 'wide' : ''} viewBox={`0 0 ${wide} ${/[gjpqy]/.test(planet.id) && size === 'lower' ? 312 : 260}`} onPointerDown={press} onPointerMove={follow} onPointerUp={lift} onPointerCancel={lift} role="img" aria-label={`${size === 'upper' ? '대문자' : '소문자'} ${planet.id} 따라 쓰기`}>
           <path d={`M10 40H${wide - 10}M10 220H${wide - 10}`} stroke="#e5c9b4" strokeWidth="2" /><path d={`M10 105H${wide - 10}`} stroke="#e5c9b4" strokeWidth="2" strokeDasharray="8 8" />
+          {planet.magic && <path d="M232 220H318" stroke="#b98d77" strokeWidth="8" strokeLinecap="round" />}
           <g fill="none" strokeLinecap="round" strokeLinejoin="round">
             {planet.strokes[size].map((d) => <path key={d} d={d} stroke="#f3dccb" strokeWidth="30" />)}
             {paths.map((p, i) => (i < pos.stroke || (i === pos.stroke && pos.at > 0)) && <polyline key={i} points={line(i < pos.stroke ? p : p.slice(0, pos.at + 1))} style={{ stroke: "var(--pink)" }} className="ink" strokeWidth="26" />)}

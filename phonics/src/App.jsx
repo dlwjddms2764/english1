@@ -15,7 +15,7 @@ import FriendRoom from './components/FriendRoom.jsx'
 import Report from './components/Report.jsx'
 import Review from './components/Review.jsx'
 
-const STEPS = ['말하기', '쓰기', '글자 찾기', '그림 찾기', '단어 만들기'] // 단어 만들기는 모음과 이중자음 행성에만 있다
+const STEPS = ['말하기', '쓰기', '글자 찾기', '그림 찾기', '단어 만들기'] // 단어 만들기는 자음이 아닌 행성에만 있다
 const TITLE = { letter: '어떤 글자의 소리일까요?', sound: '이 글자의 소리는 무엇일까요?', picture: '같은 소리로 시작하는 그림은?', pictureEnd: '같은 소리로 끝나는 그림은?', pictureMid: '같은 소리가 들어 있는 그림은?' }
 const label = (id) => planets[id].show[1]
 
@@ -161,7 +161,7 @@ export default function App() {
         return (
           <section key={z.name} className={open ? '' : 'locked'}><h2>{z.name}{cleared && <small>퀴즈 통과</small>}</h2>
             <div className="orbit">{z.ids.map((id) => (
-              <button key={id} disabled={!open} className={p.done.includes(id) ? 'globe done' : 'globe'} style={{ '--c': z.color }} onClick={() => go(id, 1)} aria-label={`${id} 행성${p.done.includes(id) ? ', 완료' : ''}`}><span lang="en">{label(id)}</span></button>
+              <button key={id} disabled={!open} className={p.done.includes(id) ? 'globe done' : 'globe'} style={{ '--c': z.color }} onClick={() => go(id, 1)} aria-label={`${id} 행성${p.done.includes(id) ? ', 완료' : ''}`}><span className={label(id).length > 2 ? 'long' : ''} lang="en">{label(id)}</span></button>
             ))}</div>
             {ready
               ? <button className={cleared ? 'soft' : 'next'} onClick={() => quizAt(i)}>{z.name} 퀴즈{cleared ? ' 다시' : ''} 풀기</button>
