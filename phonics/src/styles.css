@@ -144,3 +144,26 @@ li button[aria-disabled=true]{cursor:default}
 .item .picture{background:var(--paper);border-radius:12px;padding:3px}
 .globe .long{font-size:32px;letter-spacing:-.02em}.option.long{font-size:clamp(38px,11.5vw,58px);line-height:1.6}.meteor .long{font-size:clamp(26px,7.4vw,36px);bottom:19%}
 .item.one{flex-wrap:nowrap}.item.one b{flex:1 1 60px;line-height:1.15}.item.one small{display:block}
+form{width:100%;display:flex;flex-direction:column;align-items:center;gap:10px}.enter h2{margin:12px 0 0}.enter .chips{justify-content:center}
+.enter .chips button,.rooms button{font:400 20px/1.2 Jua,sans-serif;min-height:52px}
+.enter .chips [aria-pressed=true],.rooms [aria-pressed=true]{background:var(--sun);outline:0}
+input{width:100%;max-width:340px;min-height:60px;font:400 26px/1.2 Jua,"Apple SD Gothic Neo",sans-serif;text-align:center;border:4px solid transparent;border-radius:20px;background:var(--paper);color:var(--ink)}
+input:focus-visible,textarea:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+.practice{background:var(--deep);border:2px dashed var(--sun);border-radius:18px;padding:10px 16px;font-size:16px;color:#ffe7a6}.practice b{font-weight:400;color:var(--sun)}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 20px}.links .link{font-size:16px}
+.teacher{gap:12px}.teacher h2{margin:18px 0 0}.teacher .next,.teacher>.link{align-self:center}.teacher form{background:#0f4553;border-radius:20px;padding:16px}
+.rooms .plus{background:none;color:#c4e4e6;border:2px dashed #6fa9b5}
+.hint{font-size:16px}.map .hint,.home .hint{font-size:18px}
+.report .chips span{background:var(--paper);color:var(--ink);border-radius:18px;min-width:56px;min-height:48px;padding:10px 14px;text-align:center;font:700 26px/1 Andika,sans-serif}
+.sorts{display:flex;flex-wrap:wrap;gap:8px}.sorts [aria-pressed=true]{background:var(--sun);color:var(--ink)}
+.hard{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.hard li{border:0;padding:8px 14px 14px;position:relative;overflow:hidden;background:var(--paper);color:var(--ink);border-radius:16px;display:flex;align-items:center;gap:14px;font-size:17px}
+.hard b{font:700 28px/1.2 Andika,sans-serif;min-width:58px;color:#c43556}.hard strong{font-weight:400;font-size:20px;margin-right:6px}.hard i{position:absolute;left:0;bottom:0;height:6px;background:var(--pink)}
+.kids{display:grid;gap:10px}@media(min-width:760px){.teacher{max-width:760px}.kids,.hard{grid-template-columns:1fr 1fr}}
+.kid{background:#1d5a6b;border-radius:18px;padding:12px 16px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;text-align:left;align-content:start}
+.kid b{font-weight:400;font-size:22px}.kid small{grid-column:1/-1;font-size:16px;color:#d6eeee}.kid em{font:700 18px Andika,sans-serif;color:var(--sun);white-space:pre-wrap}.kid .late{color:var(--sun)}
+.bar{grid-column:1/-1;height:10px;border-radius:5px;background:var(--deep);overflow:hidden}.bar i{display:block;height:100%;background:var(--mint)}
+.ask{background:var(--deep);border-radius:18px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px}.ask p{width:100%}.danger{background:#e9b7a8;color:#5a1a0c;border-radius:24px;padding:0 18px}
+body{word-break:keep-all;overflow-wrap:break-word}
+dd{white-space:nowrap}.calendar{width:100%;max-width:440px}
+@media(max-width:400px){dl div{padding:12px 4px}dt{font-size:15px;letter-spacing:-.03em}dd{font-size:34px}dd small{font-size:15px}}

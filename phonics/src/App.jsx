@@ -3,7 +3,7 @@ import { play, stopAll, store } from './audio.js'
 import { buildQuiz, galaxies, gameReady, gameRounds, letterQuiz, order, PLACE_PASS, pictureQuiz, placement, planets, ZONE_PASS, zoneOf, zoneQuiz, zones } from './planets.js'
 import { groupName, groups } from './alphabet.js'
 import { rewardAt } from './rewards.js'
-import { addAnswer, dayKey, isOpen, load, nextUp, quizOpen, save } from './progress.js'
+import { addAnswer, dayKey, getWho, isOpen, load, nextUp, quizOpen, save, setWho } from './progress.js'
 import { FriendPic, Picture, Planet, Rocket, Speaker, Word } from './components/Pictures.jsx'
 import Listen from './components/Listen.jsx'
 import Trace from './components/Trace.jsx'
@@ -14,6 +14,9 @@ import Meteor from './components/Meteor.jsx'
 import FriendRoom from './components/FriendRoom.jsx'
 import Report from './components/Report.jsx'
 import Review from './components/Review.jsx'
+import Enter from './components/Enter.jsx'
+import Teacher from './components/Teacher.jsx'
+import { findStudent } from './server.js'
 
 const STEPS = ['말하기', '쓰기', '글자 찾기', '그림 찾기', '단어 만들기'] // 단어 만들기는 자음이 아닌 행성에만 있다
 const TITLE = { letter: '어떤 글자의 소리일까요?', sound: '이 글자의 소리는 무엇일까요?', picture: '같은 소리로 시작하는 그림은?', pictureEnd: '같은 소리로 끝나는 그림은?', pictureMid: '같은 소리가 들어 있는 그림은?' }
@@ -28,11 +31,45 @@ const Card = ({ id }) => {
   )
 }
 
+// 누가 쓰는지 정한다: 입장 화면, 학생이 쓰는 화면, 교사 화면, 소리 검수 화면
+const PAGES = { '#teacher': 'teacher', '#review': 'review' }
 export default function App() {
-  // view: home | place | placed | map | album | friend | report | review | alpha | alphadone | game | gamedone | play | finish | quiz | result
-  const [view, setView] = useState(location.hash === '#review' ? 'review' : 'home')
-  const [now, setNow] = useState(store.read('phonics-now')) // 하던 활동 { id, step: 1~5, top: 이 행성에서 가 본 가장 먼 단계 }
+  const [page, setPage] = useState(PAGES[location.hash] || 'student')
+  const [who, setPerson] = useState(getWho)
+  const [message, setMessage] = useState('')
+  const [visit, setVisit] = useState(0) // 들어올 때마다 바뀌어 학생 화면을 새로 연다
+  const enter = (w, record) => { stopAll(); setWho(w, record); setPerson(w); setVisit((n) => n + 1); setMessage(''); window.scrollTo(0, 0) }
+  const open = (name) => { stopAll(); setPage(name); history.replaceState(null, '', `#${name}`); window.scrollTo(0, 0) }
+  useEffect(() => { const h = () => PAGES[location.hash] && setPage(PAGES[location.hash]); addEventListener('hashchange', h); return () => removeEventListener('hashchange', h) }, [])
+  // 선생님이 지운 학생이면 입장 화면으로 돌아간다. 기록만 지웠으면 이 기기의 사본도 비운다.
+  useEffect(() => {
+    if (page !== 'student' || !who?.nick) return
+    let live = true
+    findStudent(who.classId, who.nick).then((s) => {
+      if (!live || s?.p || (s && !load().done.length && load().start === null)) return
+      if (s) enter({ ...who }, null)
+      else { enter(null); setMessage('선생님이 이 별명을 지웠어요. 다시 입장해 주세요.') }
+    })
+    return () => { live = false }
+  }, [page, who])
+
+  const links = <div className="links"><button className="link" onClick={() => open('teacher')}>교사 화면 (학생 기록)</button><button className="link" onClick={() => open('review')}>선생님용 화면 (소리 검수)</button></div>
+  if (page === 'teacher') return <Teacher onBack={() => open('student')} />
+  if (page === 'review') return <ReviewPage onBack={() => open('student')} />
+  if (!who) return <Enter key={message} message={message} links={links} onStudent={enter} onGuest={() => enter({ guest: true })} />
+  return <Student key={visit} who={who} links={links} onLeave={() => enter(null)} />
+}
+
+function ReviewPage({ onBack }) {
+  const [openAll, setOpenAll] = useState(() => load().openAll)
+  return <Review onBack={onBack} openAll={openAll} onOpenAll={(v) => { save('openAll', v); setOpenAll(v) }} />
+}
+
+function Student({ who, links, onLeave }) {
+  // view: home | place | placed | map | album | friend | report | alpha | alphadone | game | gamedone | play | finish | quiz | result
+  const [view, setView] = useState('home')
   const [p, setP] = useState(load)
+  const [now, setNow] = useState(p.now) // 하던 활동 { id, step: 1~5, top: 이 행성에서 가 본 가장 먼 단계 }
   const [guide, setGuide] = useState(store.read('phonics-guide') !== false)
   const [quiz, setQuiz] = useState(null) // 지금 푸는 문제 묶음
   const [round, setRound] = useState(null) // 퀴즈 진행 상태 { zone, wrong: [], score, pass, stamped }
@@ -55,11 +92,11 @@ export default function App() {
     if (step === 5) setQuiz(buildQuiz(id, p.done))
     const n = { id, step, top: Math.max(step, now?.id === id ? now.top || now.step : 1) }
     setTip('')
-    setNow(n); store.write('phonics-now', n); show('play')
+    setNow(n); save('now', n); show('play')
   }
   const complete = () => {
     if (!p.done.includes(now.id)) put('done', [...p.done, now.id])
-    stamp(); show('finish'); store.write('phonics-now', null)
+    stamp(); show('finish'); save('now', null)
     play({ say: '축하해요! 글자 카드를 받았어요.' }, planets[now.id].sound, planets[now.id].words[0])
   }
 
@@ -96,9 +133,7 @@ export default function App() {
   }
 
   const toggle = () => { stopAll(); store.write('phonics-guide', !guide); setGuide(!guide) }
-  useEffect(() => { const h = () => location.hash === '#review' && setView('review'); addEventListener('hashchange', h); return () => removeEventListener('hashchange', h) }, [])
 
-  if (view === 'review') return <Review onBack={() => show('home')} openAll={p.openAll} onOpenAll={(v) => put('openAll', v)} />
   if (view === 'report') return <Report progress={p} onBack={() => show('map')} onPlanet={(id) => go(id, 1)} />
 
   if (view === 'friend') return <FriendRoom stamps={p.stamps.length} wear={p.wear} onWear={(w) => put('wear', w)} onBack={() => show('map')} />
@@ -119,7 +154,7 @@ export default function App() {
     return (
       <main className="home">
         <div className="scene"><Planet letter={resume ? now.id : up?.id || 'm'} /><Rocket wear={p.wear} /></div>
-        <h1>파닉스 우주 탐험대</h1>
+        <h1>{who.nick ? `${who.nick} 대원, 반가워요!` : '파닉스 우주 탐험대'}</h1>
         <p>{newbie ? '알파벳을 읽을 수 있나요?' : `글자 카드 ${p.done.length}장, 출석 도장 ${p.stamps.length}개를 모았어요.`}</p>
         {newbie ? <>
           <button className="next" onClick={() => { put('start', 0); alphaAt(0) }}>아니요, 알파벳부터 배울래요</button>
@@ -129,7 +164,8 @@ export default function App() {
           {resume && <button className="next" onClick={() => go(now.id, now.step)}>{label(now.id)} 이어서 하기</button>}
           <button className={resume ? 'soft' : 'next'} onClick={() => show('map')}>{resume ? '은하 지도 보기' : '출발!'}</button>
         </>}
-        <button className="link" onClick={() => show('review')}>선생님용 화면</button>
+        <button className="soft" onClick={onLeave}>{who.nick ? '다른 사람으로 들어가기' : '별명으로 입장하기'}</button>
+        {!who.nick && links}
       </main>
     )
   }
