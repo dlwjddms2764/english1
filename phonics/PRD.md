@@ -95,7 +95,7 @@
 ### 2.4 은하 4: 장모음 (9개)
 | 구역 | 글자 | 소리 | 그림 단어 | 만들 단어 |
 |---|---|---|---|---|
-| 7 | a_e | /eɪ/ | cake, game, lake | cake, game, lake |
+| 7 | a_e | /eɪ/ | cake, game, lake | game, lake, wave |
 | 7 | i_e | /aɪ/ | bike, kite, five | bike, kite, five |
 | 7 | o_e | /oʊ/ | nose, rope, home | nose, rope, home |
 | 7 | u_e | /juː/ | cube, mule, cute | cube, mule, cute |
