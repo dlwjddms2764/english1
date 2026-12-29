@@ -48,7 +48,7 @@ export default function App() {
     findStudent(who.classId, who.nick).then((s) => {
       if (!live || s?.p || (s && !load().done.length && load().start === null)) return
       if (s) enter({ ...who }, null)
-      else { enter(null); setMessage('선생님이 이 별명을 지웠어요. 다시 입장해 주세요.') }
+      else { enter(null); setMessage('선생님이 이 이름을 지웠어요. 다시 입장해 주세요.') }
     })
     return () => { live = false }
   }, [page, who])
@@ -164,7 +164,7 @@ function Student({ who, links, onLeave }) {
           {resume && <button className="next" onClick={() => go(now.id, now.step)}>{label(now.id)} 이어서 하기</button>}
           <button className={resume ? 'soft' : 'next'} onClick={() => show('map')}>{resume ? '은하 지도 보기' : '출발!'}</button>
         </>}
-        <button className="soft" onClick={onLeave}>{who.nick ? '다른 사람으로 들어가기' : '별명으로 입장하기'}</button>
+        <button className="soft" onClick={onLeave}>{who.nick ? '다른 사람으로 들어가기' : '우리 반으로 입장하기'}</button>
         {!who.nick && links}
       </main>
     )

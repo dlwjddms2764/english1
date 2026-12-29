@@ -167,3 +167,4 @@ input:focus-visible,textarea:focus-visible{outline:4px solid var(--sun);outline-
 body{word-break:keep-all;overflow-wrap:break-word}
 dd{white-space:nowrap}.calendar{width:100%;max-width:440px}
 @media(max-width:400px){dl div{padding:12px 4px}dt{font-size:15px;letter-spacing:-.03em}dd{font-size:34px}dd small{font-size:15px}}
+.agree{background:#0f4553;border-radius:20px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}

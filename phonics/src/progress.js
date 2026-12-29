@@ -3,7 +3,7 @@ import { order, zones } from './planets.js'
 import { saveStudent } from './server.js'
 export { dayKey } from './dates.js'
 
-// 학습 기록. 별명 없이 하면 이 기기에만, 별명으로 들어오면 서버에도 저장한다.
+// 학습 기록. 이름 없이 하면 이 기기에만, 반과 이름으로 들어오면 서버에도 저장한다.
 const K = { done: 'phonics-done', cleared: 'phonics-cleared', start: 'phonics-start', stats: 'phonics-stats', stamps: 'phonics-stamps', openAll: 'phonics-open-all', wear: 'phonics-wear', alpha: 'phonics-alpha', now: 'phonics-now' }
 export const empty = () => ({
   done: [], // 완료한 행성(글자)
