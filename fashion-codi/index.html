@@ -154,10 +154,11 @@ const COLORS = [
 const INK = '#2E2640';
 
 /* ===== 선 목록: 이름, 설명 제목, 설명을 고칠 수 있습니다 =====
-   size: 무늬 한 칸의 [가로, 세로] 크기(간격), mark: 한 칸에 그리는 선, width: 선 굵기 */
+   size: 무늬 한 칸의 [가로, 세로] 크기(간격), mark: 한 칸에 그리는 선, width: 선 굵기
+   soft: 선의 진하기. 체크처럼 |로 나눈 두 선이 겹치면 그 자리가 더 진해짐 */
 const LINES = {
   none:{name:'선 없음', head:'선을 골라 보세요', tip:'같은 옷이라도 선에 따라 느낌이 어떻게 달라지는지 살펴보세요.'},
-  straight:{name:'직선', size:[56,56], mark:'M28 0 V56 M0 28 H56', width:5, head:'단정하고 강한 느낌', tip:'곧은 선은 딱딱하고 분명한 인상을 주어 단정해 보여요.'},
+  straight:{name:'직선(체크)', size:[34,34], mark:'M17 0 V34 | M0 17 H34', width:16, soft:.5, head:'단정하고 강한 느낌', tip:'곧은 가로선과 세로선이 만나 체크무늬가 돼요. 곧은 선은 분명한 인상을 주어 단정해 보여요.'},
   horizontal:{name:'가로선', size:[44,44], mark:'M0 22 H44', width:11, head:'넓고 안정된 느낌', tip:'시선이 옆으로 움직여서 옆으로 넓어 보일 수 있어요.'},
   vertical:{name:'세로선', size:[36,36], mark:'M18 0 V36', width:9, head:'길고 곧은 느낌', tip:'시선이 위아래로 움직여서 길어 보일 수 있어요.'},
   diagonal:{name:'사선', size:[36,36], mark:'M18 0 V36', width:9, turn:45, head:'활동적이고 경쾌한 느낌', tip:'비스듬한 선은 움직이는 듯한 느낌을 주어 생기 있어 보여요.'},
@@ -177,7 +178,7 @@ const both = s => s + `<g transform="translate(400 0) scale(-1 1)">${s}</g>`;
 // 선 무늬 한 칸 만들기 (lean: 소매처럼 기울어진 부분에서 선도 함께 기울임)
 const pattern = (id, kind, color, lean = 0, from = 200) => {
   const l = LINES[kind], [w, h] = l.size;
-  return `<pattern id="${id}" patternUnits="userSpaceOnUse" x="${-w/2}" width="${w}" height="${h}" patternTransform="translate(${from} 0) rotate(${(l.turn || 0) + lean})"><path d="${l.mark}" fill="none" stroke="${color}" stroke-width="${l.width}"/></pattern>`;
+  return `<pattern id="${id}" patternUnits="userSpaceOnUse" x="${-w/2}" width="${w}" height="${h}" patternTransform="translate(${from} 0) rotate(${(l.turn || 0) + lean})">${l.mark.split('|').map(d => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${l.width}" stroke-opacity="${l.soft || 1}"/>`).join('')}</pattern>`;
 };
 let pen = '';   // 지금 그리는 옷에 넣을 선 무늬
 // 천 조각: 바탕색 + 선 + 테두리 + 그늘
