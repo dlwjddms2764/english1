@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>코디 연구소</title>
-<meta name="claude:search" content="중학생 의생활 수업용 옷 입히기 웹앱. 캐릭터 네 명 중 하나를 고르고 상의, 하의, 원피스, 겉옷, 신발, 모자를 눌러서 입히며 색과 입는 방식을 바꾼다. 옷에 가로선, 사선 같은 선이나 물방울, 꽃, 동물 같은 무늬를 넣고 그 효과를 읽는다. 보라와 분홍의 말랑한 점토 느낌 화면이며 종이 인형 옷 입히기 놀이와 비슷하다.">
+<meta name="claude:search" content="중학생 의생활 수업용 옷 입히기 웹앱. 캐릭터 네 명 중 하나를 고르고 상의, 하의, 원피스, 겉옷, 신발, 모자를 눌러서 입히며 색과 입는 방식을 바꾼다. 옷에 가로선, 사선 같은 선이나 물방울, 꽃, 동물 같은 무늬를 넣고 면, 가죽, 시폰 같은 재질을 바꾸며 그 효과를 읽는다. 보라와 분홍의 말랑한 점토 느낌 화면이며 종이 인형 옷 입히기 놀이와 비슷하다.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Nanum+Gothic:wght@400;700&display=swap">
@@ -55,11 +55,12 @@ button:disabled{opacity:.5;cursor:default;transform:none}
 #items svg{display:block;width:100%;height:clamp(84px,15vh,140px);margin-bottom:4px}
 .seg{display:flex;gap:4px;padding:6px;margin:18px 0 14px;border-radius:26px;background:#eee4f5;box-shadow:var(--clay-in)}
 .seg button{flex:1;background:none;box-shadow:none;border-radius:20px}
-#lines,#motifs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 10px}
+#lines,#motifs,#fabrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 10px}
 #motifs{grid-template-columns:repeat(3,minmax(0,1fr))}
-#lines button,#motifs button{border-radius:22px;padding:8px 4px;font-size:16px;line-height:1.2;word-break:keep-all}
-#lines svg,#motifs svg{display:block;width:44px;height:44px;margin:0 auto 5px;border-radius:14px;background:#f1eaf7}
-#lines [aria-pressed=true],#motifs [aria-pressed=true]{background:var(--point);box-shadow:var(--clay-color)}
+#fabrics{grid-template-columns:repeat(5,minmax(0,1fr))}
+#lines button,#motifs button,#fabrics button{border-radius:22px;padding:8px 4px;font-size:16px;line-height:1.2;word-break:keep-all}
+#lines svg,#motifs svg,#fabrics svg{display:block;width:44px;height:44px;margin:0 auto 5px;border-radius:14px;background:#f1eaf7}
+#lines [aria-pressed=true],#motifs [aria-pressed=true],#fabrics [aria-pressed=true]{background:var(--point);box-shadow:var(--clay-color)}
 #tip{margin:14px 0 0;padding:14px 18px;border-radius:24px;background:#eee4f5;box-shadow:var(--clay-in);word-break:keep-all}
 #tip b{display:block;font:400 19px/1.3 var(--title)}
 #colors{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 4px}
@@ -127,9 +128,11 @@ button:disabled{opacity:.5;cursor:default;transform:none}
       <div id="group" class="seg" role="group" aria-label="꾸미는 방법">
         <button id="group-line" data-group="line">선</button>
         <button id="group-motif" data-group="motif">무늬</button>
+        <button id="group-fabric" data-group="fabric">재질</button>
       </div>
       <div id="lines" role="group" aria-label="선 고르기"></div>
       <div id="motifs" role="group" aria-label="무늬 고르기"></div>
+      <div id="fabrics" role="group" aria-label="재질 고르기"></div>
       <div id="size" class="seg" role="group" aria-label="무늬 크기">
         <button id="size-small" data-size="small">작은 무늬</button>
         <button id="size-large" data-size="large">큰 무늬</button>
@@ -152,6 +155,12 @@ button:disabled{opacity:.5;cursor:default;transform:none}
 <!-- 옷에 입체감을 주는 그늘 -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <linearGradient id="shade"><stop offset=".45" stop-color="#2E2640" stop-opacity="0"/><stop offset="1" stop-color="#2E2640" stop-opacity=".2"/></linearGradient>
+  <!-- 재질의 결: 면(고운 짜임), 데님(사선 짜임), 니트(고리 짜임), 가죽(광택), 시폰(은은한 빛) -->
+  <pattern id="fab-cotton" patternUnits="userSpaceOnUse" width="5" height="5"><path d="M0 2.5 H5 M2.5 0 V5" stroke="#2E2640" stroke-width=".7" opacity=".07"/></pattern>
+  <pattern id="fab-denim" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(38)"><path d="M1.2 0 V5" stroke="#fff" stroke-width="1.5" opacity=".34"/><path d="M3.7 0 V5" stroke="#2E2640" stroke-width="1.3" opacity=".26"/></pattern>
+  <pattern id="fab-knit" patternUnits="userSpaceOnUse" x="194" width="12" height="10"><path d="M0 0 L6 6 L12 0 M0 10 L6 16 L12 10 M0 -10 L6 -4 L12 -10" fill="none" stroke="#2E2640" stroke-width="2.4" opacity=".2"/><path d="M0 4 L6 10 L12 4 M0 -6 L6 0 L12 -6" fill="none" stroke="#fff" stroke-width="2.2" opacity=".3"/></pattern>
+  <linearGradient id="fab-leather" x2="1" y2=".22"><stop stop-color="#2E2640" stop-opacity=".22"/><stop offset=".16" stop-color="#2E2640" stop-opacity=".06"/><stop offset=".25" stop-color="#fff" stop-opacity=".72"/><stop offset=".33" stop-color="#fff" stop-opacity=".08"/><stop offset=".55" stop-color="#2E2640" stop-opacity=".2"/><stop offset=".68" stop-color="#fff" stop-opacity=".45"/><stop offset=".76" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#2E2640" stop-opacity=".3"/></linearGradient>
+  <linearGradient id="fab-chiffon"><stop stop-color="#fff" stop-opacity=".1"/><stop offset=".3" stop-color="#fff" stop-opacity=".4"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".75" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
 </defs><defs id="linePatterns"></defs></svg>
 
 <script>
@@ -201,7 +210,16 @@ const SIZES = {
   small:{name:'작은', scale:.52, tip:'무늬가 작으면 차분하고 섬세해 보여요.'},
   large:{name:'큰', scale:1.15, tip:'무늬가 크면 눈에 잘 띄고, 그 부분이 커 보일 수 있어요.'},
 };
-const LINED = ['top','bottom','dress','outer'];   // 선과 무늬를 넣을 수 있는 옷 종류
+/* ===== 재질 목록 =====
+   puff: 두툼한 정도(클수록 부풀어 보임), clear: 비치는 정도(1이면 비치지 않음) */
+const FABRICS = {
+  cotton:{name:'면', puff:0, clear:1, head:'편안하고 자연스러운 느낌', tip:'광택이 적고 촉감이 부드러워서 차분하고 자연스러워 보여요.'},
+  denim:{name:'데님', puff:1, clear:1, head:'튼튼하고 활동적인 느낌', tip:'두껍고 뻣뻣해서 옷의 모양이 또렷하게 잡혀요. 편한 옷차림에 잘 어울려요.'},
+  knit:{name:'니트', puff:4, clear:1, head:'포근하고 따뜻한 느낌', tip:'실을 고리 모양으로 엮어 두툼하고 폭신해요. 부피감이 있어서 커 보일 수 있어요.'},
+  leather:{name:'가죽', puff:1.5, clear:1, head:'강하고 세련된 느낌', tip:'매끈한 광택이 빛을 반사해 눈에 잘 띄고, 커 보일 수 있어요.'},
+  chiffon:{name:'시폰', puff:0, clear:.62, head:'가볍고 하늘하늘한 느낌', tip:'얇고 비쳐서 가벼워 보이고, 몸을 따라 부드럽게 흘러내려요. 안에 받쳐 입을 옷도 함께 생각해 보세요.'},
+};
+const LINED = ['top','bottom','dress','outer'];   // 선, 무늬, 재질을 바꿀 수 있는 옷 종류
 
 /* ===== 2. 그림 도우미 ===== */
 const rgb = hex => [1,3,5].map(i => parseInt(hex.slice(i, i+2), 16));
@@ -216,8 +234,15 @@ const pattern = (id, kind, color, ground, scale = 1, lean = 0, from = 200) => {
   return `<pattern id="${id}" patternUnits="userSpaceOnUse" x="${-w/2}" width="${w}" height="${h}" patternTransform="translate(${from} 0) rotate(${(l.turn || 0) + lean}) scale(${l.art ? scale : 1})">${l.art ? l.art(color, ground) : l.mark.split('|').map(d => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${l.width}" stroke-opacity="${l.soft || 1}"/>`).join('')}</pattern>`;
 };
 let pen = '';   // 지금 그리는 옷에 넣을 선 무늬
-// 천 조각: 바탕색 + 선 + 테두리 + 그늘
-const cloth = (d, c) => `<path d="${d}" fill="${c}"/>${pen && `<path d="${d}" fill="url(#${pen})"/>`}<path d="${d}" fill="none" stroke="${edge(c)}" stroke-width="3" stroke-linejoin="round"/><path d="${d}" fill="url(#shade)"/>`;
+let fabric = '';   // 지금 그리는 옷의 재질 (신발과 모자는 비워 둠)
+// 천 조각: 테두리 + 바탕색 + 선이나 무늬 + 재질의 결 + 그늘
+const cloth = (d, c) => {
+  const {puff, clear} = FABRICS[fabric] || {puff:0, clear:1};
+  const layer = (paint, more = '') => `<path d="${d}" fill="${paint}" ${puff ? `stroke="${paint}" stroke-width="${puff * 2}" stroke-linejoin="round"` : ''} ${more}/>`;
+  const rim = `<path d="${d}" fill="none" stroke="${edge(c)}" stroke-width="${3 + puff * 2}" stroke-linejoin="round"/>`;
+  return (puff ? rim : '') + layer(c, `fill-opacity="${clear}"`) + (pen && layer(`url(#${pen})`, `opacity="${clear < 1 ? .8 : 1}"`))
+    + (fabric && layer(`url(#fab-${fabric})`)) + (puff ? '' : rim) + layer('url(#shade)', `opacity="${clear}"`);
+};
 const flat = (d, c, line = edge(c)) => `<path d="${d}" fill="${c}" stroke="${line}" stroke-width="2.5" stroke-linejoin="round"/>`;
 // 주름, 바느질 선
 const line = (d, c, more = '') => `<path d="${d}" fill="none" stroke="${edge(c, .28)}" stroke-width="2.5" stroke-linecap="round" ${more}/>`;
@@ -248,7 +273,7 @@ const ITEMS = {
       + cloth('M218 262 H242 V290 L230 298 L218 290Z', c)
       + both(cloth('M168 180 L200 219 L176 240 L159 196Z', c)),
     arms:c => both(cloth(LONG, c) + line('M97 380 Q114 390 133 386', c))},
-  knit:{slot:'top', name:'니트', view:'76 172 248 246', color:'분홍',
+  knit:{slot:'top', name:'니트', only:'knit', view:'76 172 248 246', color:'분홍',
     torso:(c, t) => cloth(trunk(ROUND, t), c)
       + flat('M166 188 Q200 224 234 188 L241 196 Q200 242 159 196Z', c)
       + line('M172 200 L177 211 M184 209 L187 220 M200 212 V224 M216 209 L213 220 M228 200 L223 211', c)
@@ -264,7 +289,7 @@ const ITEMS = {
       + (t ? '' : line('M144 388 Q200 400 256 388', c)),
     arms:c => both(cloth(LONG, c) + `<path d="M130 216 Q115 260 111 300 Q104 350 97 386" fill="none" stroke="#fff" stroke-width="7"/>` + line('M97 384 Q114 394 132 390', c))},
   /* --- 하의 --- */
-  jeans:{slot:'bottom', name:'청바지', view:'100 326 200 366', color:'남색',
+  jeans:{slot:'bottom', name:'청바지', only:'denim', view:'100 326 200 366', color:'남색',
     torso:c => cloth('M155 334 H245 Q264 376 259 430 L250 682 Q228 690 205 682 L202 448 H198 L195 682 Q172 690 150 682 L141 430 Q136 376 155 334Z', c)
       + line('M151 352 Q200 360 249 352 M200 356 V446 M206 358 Q214 392 202 408', c)
       + both(line('M146 380 Q168 384 174 358', c) + line('M149 440 L157 656', c, DASH)
@@ -381,11 +406,17 @@ function fitter(p) {
   };
 }
 const INNER = '#e9e4ea', INNERLINE = '#c2b8c6';
-const body = (s, l, up, low) => both(flat('M147 396 Q150 500 160 560 Q160 640 167 690 L150 716 Q170 726 190 716 L185 690 Q194 600 192 560 L199 424 V390Z', s, l))
+// 비치는 옷의 안감: 치마는 속치마, 바지는 긴 안감
+const LINING = {
+  skirt:'M156 334 H244 L270 508 Q200 524 130 508Z',
+  pants:'M157 334 H243 L256 430 L247 674 H208 L202 448 H198 L192 674 H153 L144 430Z',
+};
+const body = (s, l, up, low, lining) => both(flat('M147 396 Q150 500 160 560 Q160 640 167 690 L150 716 Q170 726 190 716 L185 690 Q194 600 192 560 L199 424 V390Z', s, l))
   + flat('M184 150 H216 V186 L257 201 Q258 250 243 330 L253 400 H147 L157 330 Q142 250 143 201 L184 186Z', s, l)
   + `<path d="M185 160 H215 V172 Q200 184 185 172Z" fill="${l}" opacity=".45"/>`
-  // 회색 기본 옷: 상의나 하의를 입지 않은 쪽만 보임
+  // 회색 기본 옷: 옷을 입지 않은 쪽에 보이고, 비치는 상의의 안감도 됨
   + (low ? flat('M156 334 H244 L254 400 L250 474 H203 L200 430 L197 474 H150 L146 400Z', INNER, INNERLINE) : '')
+  + (lining ? `<path d="${LINING[lining]}" fill="#fff"/>` : '')
   + (up ? flat('M164 193 Q200 262 236 193 L246 197 L247 270 L243 330 L248 352 Q200 360 152 352 L157 330 L153 270 L154 197Z', INNER, INNERLINE) : '');
 const arms = (s, l) => both(flat('M143 201 Q128 214 119 300 Q110 360 104 396 Q94 420 101 434 Q110 442 118 430 Q124 416 121 400 Q135 350 143 296 L157 232', s, l));
 const head = (p, l) => both(`<circle cx="151" cy="120" r="9" fill="${p.skin}" stroke="${l}" stroke-width="2.5"/>`)
@@ -401,6 +432,7 @@ const start = () => ({
   color:Object.fromEntries(Object.entries(ITEMS).map(([id, it]) => [id, it.color])),
   tuck:Object.fromEntries(Object.entries(ITEMS).filter(([, it]) => it.slot === 'top').map(([id, it]) => [id, !!it.tucked])),
   line:Object.fromEntries(Object.entries(ITEMS).filter(([, it]) => LINED.includes(it.slot)).map(([id]) => [id, {kind:'none', color:null, size:'large'}])),
+  fabric:Object.fromEntries(Object.entries(ITEMS).filter(([, it]) => LINED.includes(it.slot)).map(([id, it]) => [id, it.only || 'cotton'])),
 });
 let look = start(), who = 'gaon', tab = 'top', past = [], paint = 'cloth', group = 'line', groupFor = '';
 try { const s = JSON.parse(sessionStorage.getItem(KEY)); if (s) { ({who, tab} = s); look = {...start(), ...s.look} } } catch {}
@@ -408,6 +440,8 @@ try { const s = JSON.parse(sessionStorage.getItem(KEY)); if (s) { ({who, tab} = 
 const $ = id => document.getElementById(id);
 const code = name => COLORS.find(c => c[0] === name)[1];
 const hex = id => code(look.color[id]);
+const fabricOf = id => look.fabric[id] || 'cotton';
+const sheer = id => !!id && FABRICS[fabricOf(id)].clear < 1;   // 비치는 옷인지
 const sizeOf = id => SIZES[look.line[id].size] || SIZES.large;
 const kindOf = id => look.line[id]?.kind || 'none';
 // 선 색을 아직 고르지 않았으면 옷 색과 잘 구별되는 색을 씀
@@ -415,8 +449,9 @@ const lineColor = id => look.line[id].color || (['검정','남색','빨강','초
 const draw = (id, part, tucked) => {
   if (!id || !ITEMS[id][part]) return '';
   pen = kindOf(id) === 'none' ? '' : `line-${id}-${part}`;
+  fabric = look.fabric[id] || '';
   const art = ITEMS[id][part](hex(id), tucked);
-  pen = '';
+  pen = ''; fabric = '';
   return art;
 };
 const printName = id => MOTIFS[kindOf(id)] ? `${sizeOf(id).name} ${MOTIFS[kindOf(id)].name}` : LINES[kindOf(id)].name;
@@ -452,6 +487,12 @@ const choices = (list, none) => Object.entries(list).map(([k, l]) =>
   `<button id="${k === 'none' ? none : 'line-' + k}" data-line="${k}"><svg viewBox="0 0 88 88" aria-hidden="true">${k === 'none' ? '' : `<defs>${pattern(`icon-${k}`, k, '#6A55B5', '#f1eaf7', 1, 0, 44)}</defs><rect width="88" height="88" fill="url(#icon-${k})"/>`}</svg>${l.name}</button>`).join('');
 $('lines').innerHTML = choices(LINES, 'line-none');
 $('motifs').innerHTML = choices({none:{name:'무늬 없음'}, ...MOTIFS}, 'motif-none');
+$('fabrics').innerHTML = Object.entries(FABRICS).map(([k, v]) => {
+  fabric = k;
+  const swatch = cloth('M0 0 H88 V88 H0Z', '#9c88d0');
+  fabric = '';
+  return `<button id="fabric-${k}" data-fabric="${k}"><svg viewBox="4 4 80 80" aria-hidden="true">${v.clear < 1 ? '<rect width="88" height="88" fill="#fff"/><circle cx="58" cy="58" r="24" fill="#6A55B5"/>' : ''}${swatch}</svg>${v.name}</button>`;
+}).join('');
 const press = (sel, test) => document.querySelectorAll(sel).forEach(b => b.setAttribute('aria-pressed', !!test(b.dataset)));
 
 let shown = {wear:{}}, shownWho, shownTab;
@@ -464,8 +505,9 @@ function drawDoll() {
   $('doll').innerHTML = `<rect x="56" y="-10" width="288" height="712" rx="144" fill="var(--bg)" opacity=".85"/>
     <ellipse cx="200" cy="722" rx="${118 * p.wide[3]}" ry="15" fill="${INK}" opacity=".16"/>
     <g class="${shownWho === who ? '' : 'arrive'}"><g transform="translate(0 ${lift.toFixed(1)})"><g fill="${p.hair}">${p.back}</g>`
-    + fit(body(p.skin, l, !w.top && !w.dress, !w.bottom && !w.dress) + put('shoes', 'torso') + (tucked ? top + bottom : bottom + top) + put('dress', 'torso')
-      + arms(p.skin, l) + (w.outer ? '' : put('top', 'arms') + put('dress', 'arms')) +   // 겉옷을 입으면 안쪽 소매는 가려짐
+    + fit(body(p.skin, l, (!w.top || sheer(w.top)) && (!w.dress || sheer(w.dress)), !w.bottom && !w.dress,
+      sheer(w.dress) || (sheer(w.bottom) && w.bottom === 'skirt') ? 'skirt' : sheer(w.bottom) ? 'pants' : '') + put('shoes', 'torso') + (tucked ? top + bottom : bottom + top) + put('dress', 'torso')
+      + arms(p.skin, l) + (w.outer && !sheer(w.outer) ? '' : put('top', 'arms') + put('dress', 'arms')) +   // 겉옷을 입으면 안쪽 소매는 가려짐
        put('outer', 'torso') + put('outer', 'arms'))
     + head(p, l) + put('hat', 'torso') + '</g></g>';
   shown = structuredClone(look); shownWho = who;
@@ -486,10 +528,14 @@ function render() {
   const lined = !!on && LINED.includes(tab), kind = lined ? kindOf(on) : 'none';
   if (kind === 'none') paint = 'cloth';
   // 이미 선이나 무늬가 있는 옷을 고르면 그 목록을 먼저 보여 줌
-  if (groupFor !== on + kind) { groupFor = on + kind; if (kind !== 'none') group = MOTIFS[kind] ? 'motif' : 'line' }
+  if (groupFor !== on + kind) { groupFor = on + kind; if (kind !== 'none' && group !== 'fabric') group = MOTIFS[kind] ? 'motif' : 'line' }
   press('#group button', d => d.group === group);
   press('#lines button, #motifs button', d => d.line === kind);
   press('#size button', d => lined && SIZES[d.size] === sizeOf(on));
+  const only = on && ITEMS[on].only;
+  press('#fabrics button', d => lined && d.fabric === fabricOf(on));
+  document.querySelectorAll('#fabrics button').forEach(b => b.disabled = !!only && b.dataset.fabric !== only);
+  $('fabrics').hidden = group !== 'fabric';
   $('lines').hidden = group !== 'line';
   $('motifs').hidden = group !== 'motif';
   $('size').hidden = !(group === 'motif' && MOTIFS[kind]);
@@ -499,7 +545,8 @@ function render() {
   $('lineBox').hidden = !lined;
   $('paint').hidden = kind === 'none';
   if (lined) $('lineTitle').textContent = `${ITEMS[on].name} 꾸미기`;
-  const info = kind === 'none' ? (group === 'line' ? LINES.none : {head:'무늬를 골라 보세요', tip:'무늬의 종류와 크기에 따라 느낌이 어떻게 달라지는지 살펴보세요.'})
+  const info = group === 'fabric' && lined ? {head:FABRICS[fabricOf(on)].head, tip:FABRICS[fabricOf(on)].tip + (only ? ` ${ITEMS[on].name}는 재질이 정해진 옷이에요. 다른 옷에서 재질을 바꿔 보세요.` : '')}
+    : kind === 'none' ? (group === 'line' ? LINES.none : {head:'무늬를 골라 보세요', tip:'무늬의 종류와 크기에 따라 느낌이 어떻게 달라지는지 살펴보세요.'})
     : group === 'line' && MOTIFS[kind] ? {head:'지금은 무늬가 들어 있어요', tip:'선을 고르면 무늬 대신 선이 들어가요.'}
     : group === 'motif' && LINES[kind] ? {head:'지금은 선이 들어 있어요', tip:'무늬를 고르면 선 대신 무늬가 들어가요.'}
     : MOTIFS[kind] ? {head:MOTIFS[kind].head, tip:`${MOTIFS[kind].tip} ${sizeOf(on).tip}`} : LINES[kind];
@@ -509,7 +556,7 @@ function render() {
   $('tuck').hidden = !(tab === 'top' && w.top && w.bottom);
   $('colorTitle').textContent = on ? `${ITEMS[on].name} 색` : '위에서 하나를 고르면 색을 바꿀 수 있어요';
   $('colors').hidden = !on;
-  const list = ['hat','outer','dress','top','bottom','shoes'].map(s => w[s]).filter(Boolean).map(id => `${look.color[id]} ${ITEMS[id].name}${kindOf(id) === 'none' ? '' : `(${printName(id)})`}`);
+  const list = ['hat','outer','dress','top','bottom','shoes'].map(s => w[s]).filter(Boolean).map(id => `${look.color[id]} ${fabricOf(id) === (ITEMS[id].only || 'cotton') ? '' : FABRICS[fabricOf(id)].name + ' '}${ITEMS[id].name}${kindOf(id) === 'none' ? '' : `(${printName(id)})`}`);
   $('say').textContent = `${PEOPLE[who].name}의 코디: ${list.join(', ') || '아직 입은 옷이 없어요'}`;
   $('undo').disabled = !past.length;
   $('reset').disabled = JSON.stringify(look) === JSON.stringify(start());
@@ -526,6 +573,7 @@ document.querySelector('main').addEventListener('click', e => {
   else if (d.item) change(() => wear(d.item));
   else if (d.line) change(() => look.line[on].kind = d.line);
   else if (d.group) { group = d.group; render() }
+  else if (d.fabric) change(() => look.fabric[on] = d.fabric);
   else if (d.size) change(() => look.line[on].size = d.size);
   else if (d.paint) { paint = d.paint; render() }
   else if (d.color) change(() => paint === 'line' ? look.line[on].color = d.color : look.color[on] = d.color);
