@@ -2,75 +2,131 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>코디 연구소 시험판</title>
-<meta name="claude:search" content="중학생 의생활 수업용 옷 입히기 웹앱의 시험판. 그림 캐릭터에게 상의, 하의, 원피스, 신발을 눌러서 입히고 색을 바꾼다. 분홍과 노랑의 파스텔톤 화면이며 종이 인형 옷 입히기 놀이와 비슷하다.">
+<title>코디 연구소</title>
+<meta name="claude:search" content="중학생 의생활 수업용 옷 입히기 웹앱. 캐릭터 네 명 중 하나를 고르고 상의, 하의, 원피스, 겉옷, 신발, 모자를 눌러서 입히며 색과 입는 방식을 바꾼다. 보라와 분홍의 말랑한 점토 느낌 화면이며 종이 인형 옷 입히기 놀이와 비슷하다.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Nanum+Gothic:wght@400;700&display=swap">
 <style>
 /* ===== 화면 색: 분위기를 바꾸고 싶으면 이 색들만 고치면 됩니다 ===== */
-:root{--wall:#ffd3cf;--mirror:#fff1ec;--floor:#ffe7a3;--panel:#fffdfb;--ink:#4a2340;--soft:#f9e6e4;--accent:#b8336a}
+:root{
+  --main:#6A55B5;   /* 메인 */
+  --sub:#CDB4DB;    /* 보조 */
+  --point:#FFAFCC;  /* 강조 */
+  --bg:#FBF8FF;     /* 배경 */
+  --card:#FFFFFF;   /* 카드 */
+  --ink:#2E2640;    /* 글자 */
+  /* 점토 질감: 바깥 그림자 + 안쪽 그림자 */
+  --clay:0 8px 18px #6a55b52e,inset 0 -7px 12px #cdb4db80,inset 0 5px 8px #ffffff;
+  --clay-up:0 14px 26px #6a55b542,inset 0 -7px 12px #cdb4db80,inset 0 5px 8px #ffffff;
+  --clay-color:0 7px 15px #6a55b54d,inset 0 -6px 10px #2e264033,inset 0 5px 8px #ffffff80;
+  --clay-in:inset 0 5px 10px #6a55b533,inset 0 -4px 8px #ffffff;
+  --title:"Do Hyeon","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;color-scheme:light;background:var(--panel);color:var(--ink);font:16px/1.5 "Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow:hidden}
-h1,h2,button{font-family:Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:400}
+body{margin:0;color-scheme:light;background:var(--bg);color:var(--ink);font:16px/1.5 "Nanum Gothic","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow:hidden}
+h1,h2,button{font-family:var(--title);font-weight:400}
 main{height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-#stage{position:relative;background:linear-gradient(var(--wall) 82%,var(--floor) 82%);overflow:hidden}
-#stage svg{position:absolute;inset:0;width:100%;height:100%}
-h1{position:absolute;z-index:1;margin:0;left:20px;top:16px;font-size:clamp(22px,3vw,34px);line-height:1.1}
-h1 small{display:block;font:15px/1.4 "Gowun Dodum",sans-serif;margin-top:4px}
-#panel{overflow-y:auto;padding:20px clamp(16px,3vw,36px) 28px}
-h2{font-size:20px;margin:22px 0 10px}
-button{font-size:17px;color:var(--ink);border:0;cursor:pointer;min-height:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-#tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--soft);padding:5px;border-radius:16px}
-#tabs button{background:none;border-radius:12px;padding:0}
-#tabs [aria-pressed=true]{background:var(--ink);color:#fff}
-#items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
-#items button{background:var(--soft);border-radius:20px;padding:10px 6px;box-shadow:inset 0 0 0 0 var(--accent)}
-#items [aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--accent);background:var(--floor)}
-#items svg{display:block;width:100%;height:clamp(90px,19vh,170px);margin-bottom:4px}
-#colors{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 6px}
-#colors button{background:none;padding:4px 0;font:14px/1.3 "Gowun Dodum",sans-serif;border-radius:14px}
-#colors i{display:block;width:40px;height:40px;border-radius:50%;margin:0 auto 4px;border:2px solid #4a234033}
-#colors [aria-pressed=true] i{outline:4px solid var(--accent);outline-offset:2px}
+#stage{position:relative;margin:16px 0 16px 16px;border-radius:44px;overflow:hidden;background:linear-gradient(var(--sub) 84%,var(--point) 84%);box-shadow:var(--clay-color)}
+#doll{position:absolute;inset:0;width:100%;height:100%}
+h1{position:absolute;z-index:1;margin:0;left:24px;top:20px;font-size:clamp(26px,3.2vw,40px);line-height:1.1;word-break:keep-all}
+#people{position:absolute;z-index:1;right:16px;top:50%;transform:translateY(-50%);display:grid;gap:12px}
+#people button{width:clamp(56px,6.4vw,76px);padding:4px 0 6px;border-radius:24px;font-size:15px;line-height:1.1}
+#people svg{display:block;width:100%;height:clamp(38px,4.6vw,54px)}
+#panel{overflow-y:auto;padding:20px clamp(16px,2.6vw,32px) 28px}
+h2{font-size:21px;margin:22px 0 10px}
+
+button{font-size:18px;color:var(--ink);background:var(--card);border:0;cursor:pointer;min-height:44px;box-shadow:var(--clay);touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .22s cubic-bezier(.3,1.6,.5,1),box-shadow .22s,background-color .22s,color .22s}
+button:focus-visible{outline:3px solid var(--main);outline-offset:3px}
+button:active{transform:scale(.95)}
+button:disabled{opacity:.5;cursor:default;transform:none}
+@media(hover:hover){
+  button:not(:disabled):hover{transform:translateY(-3px);box-shadow:var(--clay-up)}
+  button:not(:disabled):active{transform:scale(.95)}
+}
+#people [aria-pressed=true],#items [aria-pressed=true]{background:var(--point);box-shadow:var(--clay-color)}
+#tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:7px;border-radius:26px;background:#eee4f5;box-shadow:var(--clay-in)}
+#tabs button{background:none;box-shadow:none;border-radius:20px;padding:0}
+#tabs [aria-pressed=true],#tuck [aria-pressed=true]{background:var(--main);color:#fff;box-shadow:var(--clay-color)}
+#items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+#items button{border-radius:30px;padding:14px 8px 12px;animation:rise .45s cubic-bezier(.3,1.4,.5,1) backwards}
+#items svg{display:block;width:100%;height:clamp(84px,15vh,140px);margin-bottom:4px}
+#tuck{display:flex;gap:4px;padding:6px;margin-top:18px;border-radius:26px;background:#eee4f5;box-shadow:var(--clay-in)}
+#tuck button{flex:1;background:none;box-shadow:none;border-radius:20px}
+#colors{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 4px}
+#colors button{background:none;box-shadow:none;padding:4px 0;font:14px/1.3 "Nanum Gothic",sans-serif;border-radius:20px}
+#colors i{display:block;width:42px;height:42px;border-radius:50%;margin:0 auto 6px;box-shadow:0 5px 10px #6a55b540,inset 0 -5px 8px #2e264033,inset 0 4px 6px #ffffff80}
 #colors [aria-pressed=true]{font-weight:700}
-#say{margin:18px 0 12px}
-#tools{display:flex;gap:10px}
-#tools button{flex:1;background:var(--floor);border-radius:14px;padding:0 12px}
-#tools button:disabled{opacity:.45;cursor:default}
+#colors [aria-pressed=true] i{outline:4px solid var(--main);outline-offset:3px}
+#say{margin:18px 0 14px;word-break:keep-all}
+#tools{display:flex;gap:14px}
+#tools button{flex:1;border-radius:24px;min-height:50px}
+#reset{background:var(--sub);box-shadow:var(--clay-color)}
+
+@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.94)}}
+@keyframes wear{0%{opacity:0;transform:translateY(-14px) scale(1.05)}60%{opacity:1;transform:translateY(2px) scale(.99)}}
+.wear{animation:wear .4s ease-out;transform-box:fill-box;transform-origin:center}
+.arrive{animation:rise .5s cubic-bezier(.3,1.4,.5,1);transform-box:fill-box;transform-origin:center bottom}
+#stage,#panel{animation:rise .6s ease-out backwards}
+#panel{animation-delay:.1s}
+
 /* 세로로 긴 스마트폰 화면: 캐릭터를 위, 옷장을 아래에 */
 @media(max-width:640px) and (orientation:portrait){
-  main{grid-template-columns:minmax(0,1fr);grid-template-rows:47% minmax(0,1fr)}
-  #panel{padding-top:12px}
-  h1{left:16px;top:12px;max-width:34%}
-  h1 small{font-size:14px}
-  h2{margin:14px 0 8px}
+  main{grid-template-columns:minmax(0,1fr);grid-template-rows:46% minmax(0,1fr)}
+  #stage{margin:10px 10px 0;border-radius:34px}
+  #panel{padding-top:14px}
+  h1{left:18px;top:16px;width:min-content}
+  #people{right:12px;gap:clamp(5px,1vh,8px)}
+  #people svg{height:clamp(26px,4.6vh,40px)}
+  #tabs button{font-size:16px}
+  h2{margin:16px 0 8px}
+  #items{gap:12px;margin-top:14px}
   #items svg{height:84px}
 }
+/* 세로로 세운 태블릿 화면: 캐릭터 버튼을 위쪽 한 줄로 */
+@media(min-width:641px) and (max-aspect-ratio:9/10){
+  #people{left:20px;right:20px;top:80px;transform:none;grid-template-columns:repeat(4,minmax(0,1fr))}
+  #people button{width:100%}
+}
+/* 가로로 눕힌 스마트폰 화면 */
+@media(max-height:480px){
+  h1{width:min-content;font-size:24px}
+  #stage{margin:8px 0 8px 8px;border-radius:30px}
+  #people{gap:6px;right:10px}
+  #people button{width:52px;padding:3px 0 4px;font-size:14px}
+  #people svg{height:32px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <main>
   <section id="stage" aria-label="캐릭터">
-    <h1>코디 연구소<small>1단계 시험판</small></h1>
-    <svg id="doll" viewBox="0 0 400 780" role="img" aria-labelledby="say"></svg>
+    <h1>코디 연구소</h1>
+    <svg id="doll" viewBox="0 -28 400 790" preserveAspectRatio="xMidYMax meet" role="img" aria-labelledby="say"></svg>
+    <div id="people" role="group" aria-label="캐릭터 고르기"></div>
   </section>
   <section id="panel" aria-label="옷장">
     <div id="tabs" role="group" aria-label="옷 종류"></div>
     <div id="items" role="group" aria-label="옷 고르기"></div>
+    <div id="tuck" role="group" aria-label="상의 입는 방식">
+      <button id="tuck-out" data-tuck="0">내어 입기</button>
+      <button id="tuck-in" data-tuck="1">넣어 입기</button>
+    </div>
     <h2 id="colorTitle">색</h2>
     <div id="colors" role="group" aria-labelledby="colorTitle"></div>
     <p id="say" aria-live="polite"></p>
     <div id="tools">
       <button id="undo">되돌리기</button>
-      <button id="clear">모두 벗기</button>
+      <button id="reset">초기화</button>
     </div>
   </section>
 </main>
 <!-- 옷에 입체감을 주는 그늘 -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <linearGradient id="shade"><stop offset=".45" stop-color="#3a2140" stop-opacity="0"/><stop offset="1" stop-color="#3a2140" stop-opacity=".2"/></linearGradient>
+  <linearGradient id="shade"><stop offset=".45" stop-color="#2E2640" stop-opacity="0"/><stop offset="1" stop-color="#2E2640" stop-opacity=".2"/></linearGradient>
 </defs></svg>
 
 <script>
@@ -80,102 +136,215 @@ const COLORS = [
   ['흰색','#ffffff'],['검정','#3b3740'],['회색','#a9a8b3'],['남색','#34477f'],['하늘색','#9fd0f0'],
   ['빨강','#e0525a'],['분홍','#f7a8bf'],['노랑','#fbd65b'],['초록','#5fa777'],['갈색','#96694c'],
 ];
-const INK = '#3a2140';
+const INK = '#2E2640';
 
 /* ===== 2. 그림 도우미 ===== */
-// 색을 조금 어둡게(테두리, 주름용)
-const dark = (hex, k = .3) => '#' + [1,3,5].map(i => {
-  const a = parseInt(hex.slice(i, i+2), 16), b = parseInt(INK.slice(i, i+2), 16);
-  return Math.round(a + (b - a) * k).toString(16).padStart(2, '0');
-}).join('');
+const rgb = hex => [1,3,5].map(i => parseInt(hex.slice(i, i+2), 16));
+const mix = (a, b, k) => '#' + rgb(a).map((v, i) => Math.round(v + (rgb(b)[i] - v) * k).toString(16).padStart(2, '0')).join('');
+// 테두리와 주름 색: 밝은 옷은 어둡게, 아주 어두운 옷은 밝게 해서 선이 보이게 함
+const edge = (c, k = .3) => { const [r,g,b] = rgb(c); return r*.3 + g*.59 + b*.11 < 75 ? mix(c, '#ffffff', k*.8) : mix(c, INK, k) };
 // 왼쪽 그림을 그리면 오른쪽에도 뒤집어 그림
 const both = s => s + `<g transform="translate(400 0) scale(-1 1)">${s}</g>`;
 // 천 조각: 바탕색 + 테두리 + 그늘
-const cloth = (d, c) => `<path d="${d}" fill="${c}" stroke="${dark(c)}" stroke-width="3" stroke-linejoin="round"/><path d="${d}" fill="url(#shade)"/>`;
+const cloth = (d, c) => `<path d="${d}" fill="${c}" stroke="${edge(c)}" stroke-width="3" stroke-linejoin="round"/><path d="${d}" fill="url(#shade)"/>`;
+const flat = (d, c, line = edge(c)) => `<path d="${d}" fill="${c}" stroke="${line}" stroke-width="2.5" stroke-linejoin="round"/>`;
 // 주름, 바느질 선
-const line = (d, c, more = '') => `<path d="${d}" fill="none" stroke="${dark(c, .25)}" stroke-width="2.5" stroke-linecap="round" ${more}/>`;
+const line = (d, c, more = '') => `<path d="${d}" fill="none" stroke="${edge(c, .28)}" stroke-width="2.5" stroke-linecap="round" ${more}/>`;
+const DASH = 'stroke-dasharray="5 5"';
+const button = (x, y, c, r = 3.4) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${edge(c, .55)}"/>`;
 
-/* ===== 3. 옷 그림: torso는 몸통, arms는 팔 위에 오는 소매 ===== */
+/* ===== 3. 옷 그림 =====
+   torso: 몸통(두 번째 값이 참이면 하의 속에 넣어 입은 모양), arms: 팔 위에 오는 소매 */
 const SHORT = 'M143 199 Q122 212 110 286 Q130 298 153 296 Q158 256 163 226';
 const LONG  = 'M143 199 Q121 214 110 300 Q101 360 94 398 Q110 408 129 404 Q143 350 153 290 L163 226';
+const COAT  = 'M140 197 Q117 212 105 300 Q96 360 89 402 Q108 414 134 409 Q148 352 157 290 L167 226';
+// 상의 몸통: 목선만 바꾸고 옆선과 밑단은 함께 씀
+const trunk = (neck, tucked) => neck + (tucked
+  ? 'L257 199 Q264 230 254 270 Q253 310 244 344 H156 Q147 310 146 270 Q136 230 143 199Z'
+  : 'L257 199 Q264 230 256 270 L257 402 Q200 414 143 402 L144 270 Q136 230 143 199Z');
+const ROUND = 'M166 190 Q200 226 234 190 ';
+
 const ITEMS = {
-  tee:{slot:'top', name:'티셔츠', view:'92 178 216 236', color:'하늘색',
-    torso:c => cloth('M166 190 Q200 226 234 190 L257 199 Q264 230 256 270 L257 402 Q200 414 143 402 L144 270 Q136 230 143 199Z', c)
-      + line('M163 194 Q200 236 237 194', c) + line('M156 392 Q200 402 244 392', c, 'stroke-dasharray="5 5"') + line('M240 330 Q232 350 244 368', c),
-    arms:c => both(cloth(SHORT, c) + line('M114 276 Q132 287 153 285', c, 'stroke-dasharray="5 5"'))},
-  shirt:{slot:'top', name:'셔츠', tucked:true, view:'76 172 248 254', color:'흰색',
-    torso:c => cloth('M168 188 L200 222 L232 188 L257 199 Q264 230 256 270 L257 412 Q228 424 200 408 Q172 424 143 412 L144 270 Q136 230 143 199Z', c)
-      + line('M193 220 V406 M207 220 V406', c)
-      + [246,280,314,348,382].map(y => `<circle cx="200" cy="${y}" r="3.2" fill="${dark(c,.5)}"/>`).join('')
+  /* --- 상의 --- */
+  tee:{slot:'top', name:'티셔츠', view:'92 178 216 240', color:'하늘색',
+    torso:(c, t) => cloth(trunk(ROUND, t), c) + line('M163 194 Q200 236 237 194', c)
+      + (t ? '' : line('M156 392 Q200 402 244 392', c, DASH) + line('M240 330 Q232 350 244 368', c)),
+    arms:c => both(cloth(SHORT, c) + line('M114 276 Q132 287 153 285', c, DASH))},
+  shirt:{slot:'top', name:'셔츠', tucked:true, view:'76 172 248 246', color:'흰색',
+    torso:(c, t) => cloth(trunk('M168 188 L200 222 L232 188 ', t), c)
+      + line(t ? 'M193 220 V342 M207 220 V342' : 'M193 220 V406 M207 220 V406', c)
+      + [246,280,314,348,382].filter(y => !t || y < 330).map(y => button(200, y, c)).join('')
       + cloth('M218 262 H242 V290 L230 298 L218 290Z', c)
       + both(cloth('M168 180 L200 219 L176 240 L159 196Z', c)),
     arms:c => both(cloth(LONG, c) + line('M97 380 Q114 390 133 386', c))},
+  knit:{slot:'top', name:'니트', view:'76 172 248 246', color:'분홍',
+    torso:(c, t) => cloth(trunk(ROUND, t), c)
+      + flat('M166 188 Q200 224 234 188 L241 196 Q200 242 159 196Z', c)
+      + line('M172 200 L177 211 M184 209 L187 220 M200 212 V224 M216 209 L213 220 M228 200 L223 211', c)
+      + [176,200,224].map(x => line([244,264,284,304,324].concat(t ? [] : [344,364]).map(y => `M${x-6} ${y} Q${x} ${y+16} ${x+6} ${y} M${x-6} ${y+16} Q${x} ${y} ${x+6} ${y+16}`).join(' '), c)).join('')
+      + (t ? '' : line('M144 384 Q200 396 256 384', c) + line([156,170,185,200,215,230,244].map(x => `M${x} 390 V402`).join(' '), c)),
+    arms:c => both(cloth(LONG, c) + line('M99 376 Q116 386 135 382 M104 384 L101 398 M114 387 L111 401 M124 388 L121 402', c)
+      + line('M126 262 L142 270 M122 282 L142 290 M119 302 L138 310 M115 322 L133 330 M111 342 L128 350', c))},
+  gymtop:{slot:'top', name:'체육복 상의', view:'76 164 248 254', color:'남색',
+    torso:(c, t) => cloth(trunk('M170 186 Q200 206 230 186 ', t), c)
+      + flat('M143 240 Q200 254 257 240 L256 258 Q200 272 144 258Z', '#ffffff', edge(c))
+      + flat('M170 172 Q200 188 230 172 L235 194 Q200 216 165 194Z', c)
+      + line('M200 182 V262', c, 'stroke-width="4"') + button(200, 264, c, 4)
+      + (t ? '' : line('M144 388 Q200 400 256 388', c)),
+    arms:c => both(cloth(LONG, c) + `<path d="M130 216 Q115 260 111 300 Q104 350 97 386" fill="none" stroke="#fff" stroke-width="7"/>` + line('M97 384 Q114 394 132 390', c))},
+  /* --- 하의 --- */
   jeans:{slot:'bottom', name:'청바지', view:'100 326 200 366', color:'남색',
     torso:c => cloth('M155 334 H245 Q264 376 259 430 L250 682 Q228 690 205 682 L202 448 H198 L195 682 Q172 690 150 682 L141 430 Q136 376 155 334Z', c)
       + line('M151 352 Q200 360 249 352 M200 356 V446 M206 358 Q214 392 202 408', c)
-      + both(line('M146 380 Q168 384 174 358', c) + line('M149 440 L157 664', c, 'stroke-dasharray="6 6"')
-        + `<path d="M150 662 Q172 670 195.5 662 L195 682 Q172 690 150 682Z" fill="#fff" fill-opacity=".35"/>` + line('M150 662 Q172 670 195 662', c))
-      + `<circle cx="200" cy="346" r="4" fill="#f3cf7a" stroke="${dark(c,.5)}"/>`},
+      + both(line('M146 380 Q168 384 174 358', c) + line('M149 440 L157 656', c, DASH)
+        + flat('M150 662 Q172 670 195.5 662 L195 682 Q172 690 150 682Z', mix(c, '#ffffff', .35), edge(c)))
+      + `<circle cx="200" cy="346" r="4.5" fill="#f3cf7a" stroke="${INK}" stroke-width="1"/>`},
+  slacks:{slot:'bottom', name:'정장풍 바지', view:'100 326 200 366', color:'검정',
+    torso:c => cloth('M155 334 H245 Q262 376 258 430 L250 690 H207 L202 448 H198 L193 690 H150 L142 430 Q138 376 155 334Z', c)
+      + line('M151 350 Q200 358 249 350 M200 354 V446', c)
+      + both(line('M172 356 Q170 500 172 686', c) + line('M151 368 L160 398', c) + line('M166 338 V350', c))},
   skirt:{slot:'bottom', name:'치마', view:'92 322 216 246', color:'분홍',
     torso:c => cloth('M156 334 H244 L290 538 Q200 566 110 538Z', c)
-      + line('M154 352 Q200 360 246 352', c) + both(line('M186 358 L176 550 M168 356 L140 545', c)) + line('M200 358 V552', c)},
-  dress:{slot:'dress', name:'A라인 원피스', view:'74 176 252 414', color:'노랑',
-    torso:c => cloth('M166 190 Q200 224 234 190 L257 199 Q264 230 253 270 L244 330 L300 556 Q200 586 100 556 L156 330 L147 270 Q136 230 143 199Z', c)
-      + both(line('M180 348 L158 566 M166 348 L128 540', c)) + line('M200 350 V568', c)
-      + `<path d="M156 326 Q200 336 244 326 L248 344 Q200 354 152 344Z" fill="${dark(c,.35)}"/>`
-      + both(`<path d="M163 187 Q176 212 200 217 L193 240 Q160 232 152 196Z" fill="#fffdf8" stroke="${dark(c)}" stroke-width="2.5" stroke-linejoin="round"/>`),
+      + line('M154 352 Q200 360 246 352', c) + both(line('M186 358 L177 540 M168 356 L142 535', c)) + line('M200 358 V544', c)},
+  gympants:{slot:'bottom', name:'체육복 하의', view:'100 326 200 366', color:'남색',
+    torso:c => cloth('M155 334 H245 Q266 376 261 430 L252 660 L246 688 H209 L205 662 L202 452 H198 L195 662 L191 688 H154 L148 660 L139 430 Q134 376 155 334Z', c)
+      + line('M151 352 Q200 360 249 352', c) + line([166,177,188,212,223,234].map(x => `M${x} 338 V351`).join(' '), c)
+      + both(`<path d="M147 372 Q142 400 146 440 L154 658" fill="none" stroke="#fff" stroke-width="7"/>` + line('M149 662 Q172 670 195 662', c))
+      + `<path d="M196 350 Q188 372 191 388 M204 350 Q212 372 207 384" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>`},
+  /* --- 원피스 --- */
+  dressA:{slot:'dress', name:'A라인 원피스', view:'84 176 232 404', color:'노랑',
+    // 허리선 없이 어깨에서 밑단까지 곧게 퍼지는 모양
+    torso:c => cloth('M166 190 Q200 224 234 190 L257 199 Q262 224 255 250 L300 552 Q200 582 100 552 L145 250 Q138 224 143 199Z', c)
+      + both(line('M168 300 L143 548 M188 330 L179 554', c)) + line('M106 534 Q200 562 294 534', c, DASH)
+      + both(flat('M163 187 Q176 212 200 217 L193 240 Q160 232 152 196Z', '#fffdf8', edge(c))),
     arms:c => both(cloth(SHORT, c))},
+  dressX:{slot:'dress', name:'X라인 원피스', view:'66 176 268 404', color:'빨강',
+    // 어깨는 부풀리고 허리는 조이고 치마는 넓게 퍼지는 모양
+    torso:c => cloth('M160 190 L172 222 Q200 232 228 222 L240 190 L257 199 Q264 230 253 270 L242 330 Q262 372 316 544 Q200 588 84 544 Q138 372 158 330 L147 270 Q136 230 143 199Z', c)
+      + both(line('M184 350 L160 554 M170 348 Q142 430 121 544 M170 232 Q168 290 176 326', c)) + line('M200 352 V558', c)
+      + flat('M157 324 Q200 334 243 324 L247 346 Q200 356 153 346Z', mix(c, INK, .4))
+      + flat('M190 330 H210 V350 H190Z', '#f3cf7a', INK),
+    arms:c => both(cloth('M143 198 Q104 200 103 246 Q104 266 120 272 Q138 278 154 270 Q160 250 164 224', c)
+      + line('M126 214 Q118 240 124 270 M142 214 Q136 240 140 272', c))},
+  /* --- 겉옷 --- */
+  blazer:{slot:'outer', name:'정장풍 재킷', view:'70 172 260 260', color:'남색',
+    torso:c => both(cloth('M166 185 L193 292 L190 416 Q162 426 135 416 L141 270 Q131 230 140 197Z', c)
+      + line('M144 356 H172', c, 'stroke-width="5"')
+      + cloth('M168 180 L194 292 Q172 268 160 244 L170 236 L152 230 L156 190Z', c))
+      + button(188, 308, c, 4.5) + button(188, 336, c, 4.5),
+    arms:c => both(cloth(COAT, c) + button(121, 398, c) + button(123, 388, c))},
+  hoodie:{slot:'outer', name:'후드 집업', view:'70 164 260 266', color:'회색',
+    torso:c => both(cloth('M164 188 L187 230 L190 412 Q162 422 137 412 L141 270 Q131 230 140 197Z', c)
+      + line('M184 232 L186 410', c, 'stroke-width="4"') + line('M138 392 Q162 401 189 393', c)
+      + line('M182 326 H164 L148 366 V388', c)
+      + cloth('M184 170 Q148 168 145 198 Q162 214 186 246 Q180 208 190 186Z', c)
+      + `<path d="M178 232 Q174 252 177 274" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`),
+    arms:c => both(cloth(COAT, c) + line('M92 386 Q110 397 137 393', c))},
+  /* --- 신발 --- */
   sneakers:{slot:'shoes', name:'운동화', view:'132 664 136 72', color:'흰색',
     torso:c => both(cloth('M160 676 H190 Q188 700 195 716 H144 Q146 700 160 676Z', c)
-      + `<path d="M142 713 H197 V722 Q170 729 142 722Z" fill="#fff" stroke="${dark(c)}" stroke-width="2.5"/>`
-      + line('M165 686 L184 692 M184 686 L163 692 M161 700 L185 706 M186 700 L159 706', c, 'stroke-width="3"'))},
+      + flat('M142 713 H197 V722 Q170 729 142 722Z', '#ffffff', edge(c))
+      + line('M165 686 L184 692 M184 686 L163 692 M161 700 L185 706 M186 700 L159 706', c))},
   loafers:{slot:'shoes', name:'구두', view:'132 664 136 72', color:'갈색',
-    torso:c => both(cloth('M158 694 Q174 706 189 694 Q196 706 195 720 Q170 728 143 720 Q145 706 158 694Z', c)
-      + line('M151 708 Q172 700 193 708', c, 'stroke-width="4"')
-      + `<path d="M143 719 Q170 728 195 719 V724 Q170 732 143 724Z" fill="${dark(c,.65)}"/>`)},
+    torso:c => both(cloth('M158 692 Q174 705 189 692 Q196 704 195 720 Q170 728 143 720 Q145 704 158 692Z', c)
+      + line('M150 709 Q172 701 194 709', c, 'stroke-width="4"')
+      + flat('M143 719 Q170 728 195 719 V724 Q170 732 143 724Z', mix(c, INK, .7), INK))},
+  sandals:{slot:'shoes', name:'샌들', view:'132 664 136 72', color:'갈색',
+    torso:c => both(flat('M143 715 Q170 723 196 715 V723 Q170 731 143 723Z', mix(c, INK, .35))
+      + cloth('M153 703 Q172 693 192 703 L195 714 Q172 703 147 714Z', c)
+      + cloth('M163 680 Q176 687 189 680 V689 Q176 696 162 689Z', c))},
+  /* --- 모자: 머리와 함께 움직임 --- */
+  hat:{slot:'hat', name:'햇빛 가리는 모자', view:'104 10 192 98', color:'노랑',
+    torso:c => cloth('M112 84 Q200 48 288 84 Q292 98 262 100 Q200 90 138 100 Q108 98 112 84Z', c)
+      + cloth('M146 82 Q142 20 200 18 Q258 20 254 82 Q200 94 146 82Z', c)
+      + flat('M146 66 Q200 78 254 66 L254 82 Q200 94 146 82Z', '#ffffff', edge(c))},
 };
-const TABS = [['top','상의'],['bottom','하의'],['dress','원피스'],['shoes','신발']];
+const TABS = [['top','상의'],['bottom','하의'],['dress','원피스'],['outer','겉옷'],['shoes','신발'],['hat','모자']];
 
-/* ===== 4. 캐릭터 그림 ===== */
-const SKIN = '#f8cfb0', LINE = '#c98f74', HAIR = '#5a3a3a', INNER = '#e9e4ea';
-const back = `
-  <rect x="62" y="22" width="276" height="668" rx="138" fill="var(--mirror)"/>
-  <ellipse cx="200" cy="722" rx="118" ry="15" fill="${INK}" opacity=".14"/>
-  <path d="M146 116 Q142 44 200 42 Q258 44 254 116 Q258 158 242 172 H158 Q142 158 146 116Z" fill="${HAIR}"/>`;
-const body = `
-  ${both(`<path d="M147 396 Q150 500 160 560 Q160 640 167 690 L150 716 Q170 726 190 716 L185 690 Q194 600 192 560 L199 424 V390Z" fill="${SKIN}" stroke="${LINE}" stroke-width="2.5" stroke-linejoin="round"/>`)}
-  <path d="M184 150 H216 V186 L257 201 Q258 250 243 330 L253 400 H147 L157 330 Q142 250 143 201 L184 186Z" fill="${SKIN}" stroke="${LINE}" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M185 160 H215 V172 Q200 184 185 172Z" fill="${LINE}" opacity=".45"/>
-  <path d="M164 193 Q200 262 236 193 L246 197 L247 270 L243 330 L254 400 L250 474 H203 L200 430 L197 474 H150 L146 400 L157 330 L153 270 L154 197Z" fill="${INNER}" stroke="#c2b8c6" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M152 352 Q200 360 248 352" fill="none" stroke="#c2b8c6" stroke-width="2.5"/>`;
-const arms = both(`<path d="M143 201 Q128 214 119 300 Q110 360 104 396 Q94 420 101 434 Q110 442 118 430 Q124 416 121 400 Q135 350 143 296 L157 232" fill="${SKIN}" stroke="${LINE}" stroke-width="2.5" stroke-linejoin="round"/>`);
-const head = `
-  ${both(`<circle cx="151" cy="120" r="9" fill="${SKIN}" stroke="${LINE}" stroke-width="2.5"/>`)}
-  <path d="M152 104 Q152 58 200 58 Q248 58 248 104 Q248 142 224 160 Q200 174 176 160 Q152 142 152 104Z" fill="${SKIN}" stroke="${LINE}" stroke-width="2.5"/>
-  ${both(`<ellipse cx="181" cy="118" rx="4.6" ry="6.2" fill="${INK}"/><circle cx="182.5" cy="115.5" r="1.6" fill="#fff"/><path d="M172 103 Q181 98 189 102" fill="none" stroke="${HAIR}" stroke-width="3" stroke-linecap="round"/><ellipse cx="170" cy="134" rx="8" ry="5" fill="#f59a93" opacity=".55"/>`)}
-  <path d="M199 126 Q196 132 201 133" fill="none" stroke="${LINE}" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M190 144 Q200 153 210 144" fill="none" stroke="#a8474f" stroke-width="3" stroke-linecap="round"/>
-  <path d="M147 118 Q140 46 200 42 Q260 46 253 118 Q246 104 242 88 Q222 88 206 72 Q188 94 158 92 Q154 106 147 118Z" fill="${HAIR}"/>
-  <path d="M170 66 Q184 54 204 55" fill="none" stroke="#a87b72" stroke-width="5" stroke-linecap="round" opacity=".6"/>`;
+/* ===== 4. 캐릭터 =====
+   wide: 어깨·가슴·허리·엉덩이·허벅지·무릎·발목의 너비 배율, torso·leg: 몸통과 다리의 길이 배율 */
+const curls = list => list.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('');
+const PEOPLE = {
+  gaon:{name:'가온', wide:[1,1,1,1,1,1,1], torso:1, leg:1, skin:'#f8cfb0', hair:'#5a3a3a',
+    back:'<path d="M146 116 Q142 44 200 42 Q258 44 254 116 Q258 158 242 172 H158 Q142 158 146 116Z"/>',
+    front:'<path d="M147 118 Q140 46 200 42 Q260 46 253 118 Q246 104 242 88 Q222 88 206 72 Q188 94 158 92 Q154 106 147 118Z"/>'},
+  narae:{name:'나래', wide:[1.03,.98,.96,.94,.93,.93,.96], torso:1.04, leg:1.09, skin:'#eebd97', hair:'#2f2a35',
+    back:'<path d="M148 118 Q142 44 200 42 Q258 44 252 118 L244 136 H156Z"/>',
+    front:'<path d="M148 112 Q136 40 194 36 Q262 34 252 112 L246 96 Q246 84 238 78 L226 90 L216 74 L202 90 L190 74 L176 90 L166 78 Q154 84 154 98Z"/>'},
+  daon:{name:'다온', wide:[1.13,1.22,1.32,1.24,1.2,1.14,1.06], torso:1, leg:.96, skin:'#fbd9c0', hair:'#7a4a35',
+    back:'<path d="M148 116 Q142 44 200 42 Q258 44 252 116 L242 140 H158Z"/><path d="M236 62 Q286 50 290 104 Q292 150 270 184 Q262 158 256 140 Q246 110 240 92Z"/>',
+    front:'<path d="M149 114 Q142 46 200 42 Q258 46 251 114 Q246 82 200 66 Q154 82 149 114Z"/><path d="M242 58 Q256 64 256 80" fill="none" stroke="#FFAFCC" stroke-width="9" stroke-linecap="round"/>'},
+  raon:{name:'라온', wide:[1.12,1.08,1.08,1.03,1.03,1.02,1.02], torso:.95, leg:.87, skin:'#d9a27c', hair:'#3b2a2a', glasses:true,
+    back:curls([[156,72,20],[176,54,20],[200,48,20],[224,54,20],[244,72,20],[250,98,16],[150,98,16],[200,80,44]]),
+    front:'<path d="M154 86 Q158 48 200 46 Q242 48 246 86 L222 80 H178Z"/>' + curls([[160,82,13],[178,72,14],[199,68,14],[220,72,14],[239,82,13]])},
+};
+const smooth = (a, b, t) => a + (b - a) * (1 - Math.cos(Math.PI * t)) / 2;
+// 몸과 옷의 점을 캐릭터 체형에 맞게 옮김 → 옷을 한 번만 그려도 모든 캐릭터에게 맞음
+function fitter(p) {
+  const at = [200,260,330,400,470,560,690];
+  const wide = y => {
+    if (y <= 172) return 1;
+    if (y < 200) return smooth(1, p.wide[0], (y - 172) / 28);
+    const i = at.findIndex(v => y < v);
+    return i < 0 ? p.wide[6] : smooth(p.wide[i-1], p.wide[i], (y - at[i-1]) / (at[i] - at[i-1]));
+  };
+  const down = y => y + Math.min(Math.max(y - 190, 0), 210) * (p.torso - 1) + Math.min(Math.max(y - 400, 0), 280) * (p.leg - 1);
+  const pt = (x, y) => `${(200 + (x - 200) * wide(y)).toFixed(1)} ${down(y).toFixed(1)}`;
+  const path = d => {
+    const tok = d.match(/[MLQHVZ]|-?\d+\.?\d*/g); let out = '', cmd, x = 0, y = 0, i = 0;
+    const num = () => +tok[i++];
+    while (i < tok.length) {
+      if (/[A-Z]/.test(tok[i])) cmd = tok[i++];
+      if (cmd === 'Z') { out += 'Z'; continue }
+      if (cmd === 'H') { x = num(); out += 'L' + pt(x, y); continue }
+      if (cmd === 'V') { y = num(); out += 'L' + pt(x, y); continue }
+      if (cmd === 'Q') { const a = num(), b = num(); x = num(); y = num(); out += `Q${pt(a, b)} ${pt(x, y)}`; continue }
+      x = num(); y = num(); out += cmd + pt(x, y);
+    }
+    return out;
+  };
+  return {
+    lift: 722 - down(722),   // 키가 달라도 발은 같은 바닥에
+    fit: s => s.replace(/ d="([^"]+)"/g, (_, d) => ` d="${path(d)}"`)
+      .replace(/cx="([\d.]+)" cy="([\d.]+)"/g, (_, x, y) => { const [a, b] = pt(+x, +y).split(' '); return `cx="${a}" cy="${b}"` }),
+  };
+}
+const INNER = '#e9e4ea', INNERLINE = '#c2b8c6';
+const body = (s, l, up, low) => both(flat('M147 396 Q150 500 160 560 Q160 640 167 690 L150 716 Q170 726 190 716 L185 690 Q194 600 192 560 L199 424 V390Z', s, l))
+  + flat('M184 150 H216 V186 L257 201 Q258 250 243 330 L253 400 H147 L157 330 Q142 250 143 201 L184 186Z', s, l)
+  + `<path d="M185 160 H215 V172 Q200 184 185 172Z" fill="${l}" opacity=".45"/>`
+  // 회색 기본 옷: 상의나 하의를 입지 않은 쪽만 보임
+  + (low ? flat('M156 334 H244 L254 400 L250 474 H203 L200 430 L197 474 H150 L146 400Z', INNER, INNERLINE) : '')
+  + (up ? flat('M164 193 Q200 262 236 193 L246 197 L247 270 L243 330 L248 352 Q200 360 152 352 L157 330 L153 270 L154 197Z', INNER, INNERLINE) : '');
+const arms = (s, l) => both(flat('M143 201 Q128 214 119 300 Q110 360 104 396 Q94 420 101 434 Q110 442 118 430 Q124 416 121 400 Q135 350 143 296 L157 232', s, l));
+const head = (p, l) => both(`<circle cx="151" cy="120" r="9" fill="${p.skin}" stroke="${l}" stroke-width="2.5"/>`)
+  + flat('M152 104 Q152 58 200 58 Q248 58 248 104 Q248 142 224 160 Q200 174 176 160 Q152 142 152 104Z', p.skin, l)
+  + both(`<ellipse cx="181" cy="118" rx="4.6" ry="6.2" fill="${INK}"/><circle cx="182.5" cy="115.5" r="1.6" fill="#fff"/><path d="M172 103 Q181 98 189 102" fill="none" stroke="${p.hair}" stroke-width="3" stroke-linecap="round"/><ellipse cx="170" cy="134" rx="8" ry="5" fill="#f58a93" opacity=".5"/>`
+    + (p.glasses ? `<circle cx="180" cy="118" r="14" fill="#fff" fill-opacity=".25" stroke="#6A55B5" stroke-width="3"/><path d="M194 116 Q197 113 200 113 M166 116 L153 113" fill="none" stroke="#6A55B5" stroke-width="3"/>` : ''))
+  + `<path d="M199 126 Q196 132 201 133" fill="none" stroke="${l}" stroke-width="2.5" stroke-linecap="round"/><path d="M190 144 Q200 153 210 144" fill="none" stroke="#a8474f" stroke-width="3" stroke-linecap="round"/><g fill="${p.hair}">${p.front}</g>`;
 
 /* ===== 5. 상태: 지금 무엇을 입고 있는지 ===== */
-const KEY = 'codi-lab-1';
-const START = {tab:'top', wear:{top:'tee', bottom:'jeans', dress:null, shoes:'sneakers'},
-  color:Object.fromEntries(Object.entries(ITEMS).map(([id, it]) => [id, it.color]))};
-let state = structuredClone(START), past = [];
-try { state = JSON.parse(sessionStorage.getItem(KEY)) || state } catch {}
+const KEY = 'codi-lab-2';
+const start = () => ({
+  wear:{top:'tee', bottom:'jeans', dress:null, outer:null, shoes:'sneakers', hat:null},
+  color:Object.fromEntries(Object.entries(ITEMS).map(([id, it]) => [id, it.color])),
+  tuck:Object.fromEntries(Object.entries(ITEMS).filter(([, it]) => it.slot === 'top').map(([id, it]) => [id, !!it.tucked])),
+});
+let look = start(), who = 'gaon', tab = 'top', past = [];
+try { const s = JSON.parse(sessionStorage.getItem(KEY)); if (s) ({look, who, tab} = s) } catch {}
 
 const $ = id => document.getElementById(id);
-const hex = id => COLORS.find(c => c[0] === state.color[id])[1];
-const draw = (id, part) => id && ITEMS[id][part] ? ITEMS[id][part](hex(id)) : '';
+const hex = id => COLORS.find(c => c[0] === look.color[id])[1];
+const draw = (id, part, tucked) => id && ITEMS[id][part] ? ITEMS[id][part](hex(id), tucked) : '';
 
 function change(fn) {
-  past.push(JSON.stringify(state));
+  const before = JSON.stringify(look);
   fn();
+  if (JSON.stringify(look) !== before) past.push(before);
   render();
 }
 function wear(id) {
-  const {slot} = ITEMS[id], w = state.wear;
+  const {slot} = ITEMS[id], w = look.wear;
   if (w[slot] === id) { w[slot] = null; return }   // 입은 옷을 다시 누르면 벗기
   w[slot] = id;
   if (slot === 'dress') w.top = w.bottom = null;    // 원피스를 입으면 상·하의 벗기
@@ -183,35 +352,64 @@ function wear(id) {
 }
 
 /* ===== 6. 화면 그리기 ===== */
+$('tabs').innerHTML = TABS.map(([k, n]) => `<button id="tab-${k}" data-tab="${k}">${n}</button>`).join('');
+$('colors').innerHTML = COLORS.map(([n, h], i) => `<button id="color-${i}" data-color="${n}"><i style="background:${h}"></i>${n}</button>`).join('');
+$('people').innerHTML = Object.entries(PEOPLE).map(([id, p]) =>
+  `<button id="who-${id}" data-who="${id}"><svg viewBox="132 28 160 148" aria-hidden="true"><g fill="${p.hair}">${p.back}</g>${head(p, mix(p.skin, '#7a3b2e', .4))}</svg>${p.name}</button>`).join('');
+const press = (sel, test) => document.querySelectorAll(sel).forEach(b => b.setAttribute('aria-pressed', !!test(b.dataset)));
+
+let shown = {wear:{}}, shownWho, shownTab;
+function drawDoll() {
+  const p = PEOPLE[who], l = mix(p.skin, '#7a3b2e', .4), {fit, lift} = fitter(p), w = look.wear;
+  const tucked = !!(w.top && w.bottom && look.tuck[w.top]);
+  // 방금 입은 옷만 움직이며 나타남
+  const put = (slot, part) => { const s = draw(w[slot], part, tucked); return s && `<g class="${shownWho === who && shown.wear[slot] !== w[slot] ? 'wear' : ''}">${s}</g>` };
+  const top = put('top', 'torso'), bottom = put('bottom', 'torso');
+  $('doll').innerHTML = `<rect x="56" y="-10" width="288" height="712" rx="144" fill="var(--bg)" opacity=".85"/>
+    <ellipse cx="200" cy="722" rx="${118 * p.wide[3]}" ry="15" fill="${INK}" opacity=".16"/>
+    <g class="${shownWho === who ? '' : 'arrive'}"><g transform="translate(0 ${lift.toFixed(1)})"><g fill="${p.hair}">${p.back}</g>`
+    + fit(body(p.skin, l, !w.top && !w.dress, !w.bottom && !w.dress) + put('shoes', 'torso') + (tucked ? top + bottom : bottom + top) + put('dress', 'torso')
+      + arms(p.skin, l) + (w.outer ? '' : put('top', 'arms') + put('dress', 'arms')) +   // 겉옷을 입으면 안쪽 소매는 가려짐
+       put('outer', 'torso') + put('outer', 'arms'))
+    + head(p, l) + put('hat', 'torso') + '</g></g>';
+  shown = structuredClone(look); shownWho = who;
+}
 function render() {
-  const w = state.wear, tucked = w.top && ITEMS[w.top].tucked, on = w[state.tab];
-  $('doll').innerHTML = back + body + draw(w.shoes, 'torso')
-    + (tucked ? draw(w.top, 'torso') + draw(w.bottom, 'torso') : draw(w.bottom, 'torso') + draw(w.top, 'torso'))
-    + draw(w.dress, 'torso') + arms + draw(w.top, 'arms') + draw(w.dress, 'arms') + head;
-  $('tabs').innerHTML = TABS.map(([k, n]) => `<button id="tab-${k}" data-tab="${k}" aria-pressed="${k === state.tab}">${n}</button>`).join('');
-  $('items').innerHTML = Object.entries(ITEMS).filter(([, it]) => it.slot === state.tab).map(([id, it]) =>
-    `<button id="item-${id}" data-item="${id}" aria-pressed="${on === id}"><svg viewBox="${it.view}" aria-hidden="true">${draw(id, 'torso')}${draw(id, 'arms')}</svg>${it.name}</button>`).join('');
-  $('colorTitle').textContent = on ? `${ITEMS[on].name} 색` : '색: 옷을 먼저 골라 주세요';
+  const w = look.wear, on = w[tab];
+  drawDoll();
+  if (shownTab !== tab) {
+    $('items').innerHTML = Object.entries(ITEMS).filter(([, it]) => it.slot === tab).map(([id, it], i) =>
+      `<button id="item-${id}" data-item="${id}" style="animation-delay:${i * .06}s"><svg viewBox="${it.view}" aria-hidden="true"></svg>${it.name}</button>`).join('');
+    shownTab = tab;
+  }
+  document.querySelectorAll('#items button').forEach(b => b.firstChild.innerHTML = draw(b.dataset.item, 'torso') + draw(b.dataset.item, 'arms'));
+  press('#tabs button', d => d.tab === tab);
+  press('#people button', d => d.who === who);
+  press('#items button', d => d.item === on);
+  press('#colors button', d => on && d.color === look.color[on]);
+  press('#tuck button', d => w.top && look.tuck[w.top] === (d.tuck === '1'));
+  $('tuck').hidden = !(tab === 'top' && w.top && w.bottom);
+  $('colorTitle').textContent = on ? `${ITEMS[on].name} 색` : '위에서 하나를 고르면 색을 바꿀 수 있어요';
   $('colors').hidden = !on;
-  $('colors').innerHTML = COLORS.map(([n, h], i) => `<button id="color-${i}" data-color="${n}" aria-pressed="${!!on && state.color[on] === n}"><i style="background:${h}"></i>${n}</button>`).join('');
-  const list = ['dress','top','bottom','shoes'].map(s => w[s]).filter(Boolean).map(id => `${state.color[id]} ${ITEMS[id].name}`);
-  $('say').textContent = list.length ? `지금 코디: ${list.join(', ')}` : '지금 코디: 아직 입은 옷이 없어요';
+  const list = ['hat','outer','dress','top','bottom','shoes'].map(s => w[s]).filter(Boolean).map(id => `${look.color[id]} ${ITEMS[id].name}`);
+  $('say').textContent = `${PEOPLE[who].name}의 코디: ${list.join(', ') || '아직 입은 옷이 없어요'}`;
   $('undo').disabled = !past.length;
-  $('clear').disabled = !list.length;
-  try { sessionStorage.setItem(KEY, JSON.stringify(state)) } catch {}
+  $('reset').disabled = JSON.stringify(look) === JSON.stringify(start());
+  try { sessionStorage.setItem(KEY, JSON.stringify({look, who, tab})) } catch {}
 }
 
 /* ===== 7. 누르기 ===== */
-$('panel').addEventListener('click', e => {
+document.querySelector('main').addEventListener('click', e => {
   const b = e.target.closest('button');
-  if (!b || b.disabled) return;
-  const {tab, item, color} = b.dataset, on = state.wear[state.tab];
-  if (tab) { state.tab = tab; render() }
-  else if (item) change(() => wear(item));
-  else if (color) { if (state.color[on] !== color) change(() => state.color[on] = color) }
-  else if (b.id === 'clear') change(() => state.wear = {top:null, bottom:null, dress:null, shoes:null});
-  else if (b.id === 'undo') { const tabNow = state.tab; state = JSON.parse(past.pop()); state.tab = tabNow; render() }
-  $(b.id)?.focus({preventScroll:true});
+  if (!b) return;
+  const d = b.dataset, on = look.wear[tab];
+  if (d.tab) { tab = d.tab; render() }
+  else if (d.who) { who = d.who; render() }
+  else if (d.item) change(() => wear(d.item));
+  else if (d.color) change(() => look.color[on] = d.color);
+  else if (d.tuck) change(() => look.tuck[look.wear.top] = d.tuck === '1');
+  else if (b.id === 'reset') change(() => look = start());   // 처음 옷과 처음 색으로
+  else if (b.id === 'undo') { look = JSON.parse(past.pop()); render() }
 });
 render();
 }
