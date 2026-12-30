@@ -769,7 +769,7 @@ const MISSIONS = [
       [s => s.has('blazer','slacks','shirt','loafers','dressA','dressH','dressX'), id => `${eul(nm(id))} 골랐네요. 이 옷은 축하하는 자리에 어떤 인상을 주나요?`],
       [s => s.big.find(id => s.L(id) > .78 && !s.white(id)), id => `${full(id)}의 밝은색에서 봄이 느껴지나요?`]],
     last:'축하하는 마음과 예의를 나타내려고 색과 재질을 어떻게 골랐나요?'},
-  {title:'장례식장 조문', scene:'funeral', brief:'친구의 할머니께서 돌아가셔서 조문을 가요.', think:'어둡고 차분한 색, 화려한 무늬 피하기', asks:[
+  {title:'장례식장 조문', scene:'funeral', brief:'친구의 증조할아버지께서 돌아가셔서 조문을 가요.', think:'어둡고 차분한 색, 화려한 무늬 피하기', asks:[
       [s => s.ids.find(id => s.vivid(id) || (s.L(id) > .78 && !s.white(id))), id => `${eul(full(id))} 골랐네요. 슬픔에 잠긴 가족은 이 색을 보고 어떻게 느낄까요?`],
       [s => s.big.find(id => MOTIFS[kindOf(id)]), id => `${nm(id)}에 ${printName(id)}가 있네요. 추모하는 자리의 분위기와 어울릴까요?`],
       [s => s.has('gymtop','gympants','hoodie','jeans','sandals'), others],
