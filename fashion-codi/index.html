@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>코디 연구소</title>
-<meta name="claude:search" content="중학생 의생활 수업용 옷 입히기 웹앱. 캐릭터 네 명 중 하나를 고르고 상의, 하의, 원피스, 겉옷, 신발, 모자를 눌러서 입히며 색과 입는 방식을 바꾼다. 옷에 가로선, 사선 같은 선이나 물방울, 꽃, 동물 같은 무늬를 넣고 면, 가죽, 시폰 같은 재질을 바꾸며 그 효과를 읽는다. 보라와 분홍의 말랑한 점토 느낌 화면이며 종이 인형 옷 입히기 놀이와 비슷하다.">
+<meta name="claude:search" content="중학생 의생활 수업용 옷 입히기 웹앱. 캐릭터 네 명 중 하나를 고르고 상의, 하의, 원피스, 겉옷, 신발, 모자를 눌러서 입히며 색과 입는 방식을 바꾼다. 옷에 가로선, 사선 같은 선이나 물방울, 꽃, 동물 같은 무늬를 넣고 면, 가죽, 시폰 같은 재질을 바꾸고, 색의 명도와 채도, 배색을 조절하며 그 효과를 읽는다. 입은 옷을 누르면 벗겨지고, 얼굴 사진을 골라 캐릭터 얼굴에 넣을 수 있다. 보라와 분홍의 말랑한 점토 느낌 화면이며 종이 인형 옷 입히기 놀이와 비슷하다.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Nanum+Gothic:wght@400;700&display=swap">
@@ -35,7 +35,7 @@ h1{position:absolute;z-index:1;margin:0;left:24px;top:20px;font-size:clamp(26px,
 #people{position:absolute;z-index:1;right:16px;top:50%;transform:translateY(-50%);display:grid;gap:12px}
 #people button{width:clamp(56px,6.4vw,76px);padding:4px 0 6px;border-radius:24px;font-size:15px;line-height:1.1}
 #people svg{display:block;width:100%;height:clamp(38px,4.6vw,54px)}
-#panel{overflow-y:auto;padding:20px clamp(16px,2.6vw,32px) 28px}
+#panel{overflow-y:auto;padding:20px clamp(16px,2.6vw,32px) 0}
 h2{font-size:21px;margin:22px 0 10px}
 
 button{font-size:18px;color:var(--ink);background:var(--card);border:0;cursor:pointer;min-height:44px;box-shadow:var(--clay);touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .22s cubic-bezier(.3,1.6,.5,1),box-shadow .22s,background-color .22s,color .22s}
@@ -57,19 +57,55 @@ button:disabled{opacity:.5;cursor:default;transform:none}
 .seg button{flex:1;background:none;box-shadow:none;border-radius:20px}
 #lines,#motifs,#fabrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 10px}
 #motifs{grid-template-columns:repeat(3,minmax(0,1fr))}
-#fabrics{grid-template-columns:repeat(5,minmax(0,1fr))}
+#fabrics{grid-template-columns:repeat(3,minmax(0,1fr))}
 #lines button,#motifs button,#fabrics button{border-radius:22px;padding:8px 4px;font-size:16px;line-height:1.2;word-break:keep-all}
 #lines svg,#motifs svg,#fabrics svg{display:block;width:44px;height:44px;margin:0 auto 5px;border-radius:14px;background:#f1eaf7}
 #lines [aria-pressed=true],#motifs [aria-pressed=true],#fabrics [aria-pressed=true]{background:var(--point);box-shadow:var(--clay-color)}
-#tip{margin:14px 0 0;padding:14px 18px;border-radius:24px;background:#eee4f5;box-shadow:var(--clay-in);word-break:keep-all}
-#tip b{display:block;font:400 19px/1.3 var(--title)}
+.tip{margin:14px 0 0;padding:14px 18px;border-radius:24px;background:#eee4f5;box-shadow:var(--clay-in);word-break:keep-all}
+.tip b{display:block;font:400 19px/1.3 var(--title)}
 #colors{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 4px}
 #colors button{background:none;box-shadow:none;padding:4px 0;font:14px/1.3 "Nanum Gothic",sans-serif;border-radius:20px}
 #colors i{display:block;width:42px;height:42px;border-radius:50%;margin:0 auto 6px;box-shadow:0 5px 10px #6a55b540,inset 0 -5px 8px #2e264033,inset 0 4px 6px #ffffff80}
 #colors [aria-pressed=true]{font-weight:700}
 #colors [aria-pressed=true] i{outline:4px solid var(--main);outline-offset:3px}
+#tones{display:grid;gap:12px;margin-top:18px}
+#tones label{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;align-items:center}
+#tones b{font:400 18px var(--title)}
+#tones small{grid-column:2;display:flex;justify-content:space-between;font-size:14px}
+#tones input{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer}
+#tones input::-webkit-slider-runnable-track{height:20px;border-radius:10px;background:var(--ramp);box-shadow:inset 0 3px 6px #2e264040}
+#tones input::-moz-range-track{height:20px;border-radius:10px;background:var(--ramp);box-shadow:inset 0 3px 6px #2e264040}
+#tones input::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-7px;border-radius:50%;background:var(--card);border:5px solid var(--main);box-shadow:0 5px 10px #6a55b566}
+#tones input::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--card);border:5px solid var(--main);box-shadow:0 5px 10px #6a55b566}
+#tones input:focus-visible{outline:3px solid var(--main);outline-offset:2px;border-radius:16px}
+#tones input:disabled{opacity:.4;cursor:default}
+#pair{display:flex;align-items:center;gap:14px}
+#pair i{flex:none;width:44px;height:44px;border-radius:50%;box-shadow:0 5px 10px #6a55b540,inset 0 -5px 8px #2e264033,inset 0 4px 6px #ffffff80}
+#pair i+i{margin-left:-26px}
+#mixes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+#mixes button{border-radius:22px;padding:0 4px;font-size:17px}
+#items [aria-pressed=true]::after{content:"한 번 더 누르면 벗어요";display:block;font:14px/1.3 "Nanum Gothic",sans-serif;margin-top:4px;word-break:keep-all}
+#hint{margin:14px 0 0;font-size:15px;word-break:keep-all}
+#doll [data-off]{cursor:pointer}
+@media(hover:hover){#doll [data-off]:hover{filter:brightness(1.07)}}
+#faceOpen{position:absolute;z-index:1;left:16px;bottom:16px;width:84px;padding:8px 6px;border-radius:24px;font-size:16px;line-height:1.15;word-break:keep-all}
+#faceOpen svg{display:block;width:28px;height:28px;margin:0 auto 4px}
+dialog{width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;border:0;border-radius:36px;padding:22px;background:var(--bg);color:var(--ink);box-shadow:0 20px 50px #2e264066,inset 0 5px 8px #fff}
+dialog::backdrop{background:#2e264099}
+dialog[open]{animation:rise .35s ease-out}
+dialog h2{margin:0 0 12px;font-size:25px}
+dialog p{margin:12px 0;font-size:15px;word-break:keep-all}
+#faceView{display:block;width:100%;height:min(38vh,280px);border-radius:28px;background:var(--sub);box-shadow:var(--clay-in);touch-action:none;cursor:grab}
+#faceView:focus-visible,#facePick:focus-visible+label,#faceZoom:focus-visible{outline:3px solid var(--main);outline-offset:3px}
+#facePick{position:absolute;opacity:0;width:1px;height:1px}
+#facePick+label{display:grid;place-items:center;min-height:50px;margin-top:14px;border-radius:24px;background:var(--point);box-shadow:var(--clay-color);font:19px var(--title);cursor:pointer}
+#zoomRow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin-top:8px;font:18px var(--title)}
+#faceZoom{height:44px;accent-color:var(--main)}
+#faceButtons{display:flex;gap:10px;position:sticky;bottom:-22px;margin:0 -8px -22px;padding:10px 8px 20px;background:linear-gradient(#fbf8ff00,var(--bg) 25%)}
+#faceButtons button{flex:1;min-height:50px;border-radius:24px;padding:0 6px}
+#faceUse{background:var(--main);color:#fff;box-shadow:var(--clay-color)}
 #say{margin:18px 0 14px;word-break:keep-all}
-#tools{display:flex;gap:14px}
+#tools{display:flex;gap:14px;position:sticky;bottom:0;z-index:1;margin:0 -8px;padding:10px 8px 16px;background:linear-gradient(#fbf8ff00,var(--bg) 30%)}
 #tools button{flex:1;border-radius:24px;min-height:50px}
 #reset{background:var(--sub);box-shadow:var(--clay-color)}
 
@@ -103,6 +139,7 @@ button:disabled{opacity:.5;cursor:default;transform:none}
   h1{width:min-content;font-size:24px}
   #stage{margin:8px 0 8px 8px;border-radius:30px}
   #people{gap:6px;right:10px}
+  #faceOpen{left:10px;bottom:10px;width:76px;font-size:15px}
   #people button{width:52px;padding:3px 0 4px;font-size:14px}
   #people svg{height:32px}
 }
@@ -114,11 +151,13 @@ button:disabled{opacity:.5;cursor:default;transform:none}
   <section id="stage" aria-label="캐릭터">
     <h1>코디 연구소</h1>
     <svg id="doll" viewBox="0 -28 400 790" preserveAspectRatio="xMidYMax meet" role="img" aria-labelledby="say"></svg>
+    <button id="faceOpen"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M9 7 L11 4 H17 L19 7 H23 Q26 7 26 10 V21 Q26 24 23 24 H5 Q2 24 2 21 V10 Q2 7 5 7Z" fill="#6A55B5"/><circle cx="14" cy="15.5" r="5.6" fill="#fff"/><circle cx="14" cy="15.5" r="3" fill="#FFAFCC"/></svg>얼굴 사진 넣기</button>
     <div id="people" role="group" aria-label="캐릭터 고르기"></div>
   </section>
   <section id="panel" aria-label="옷장">
     <div id="tabs" role="group" aria-label="옷 종류"></div>
     <div id="items" role="group" aria-label="옷 고르기"></div>
+    <p id="hint">캐릭터가 입은 옷을 직접 눌러도 벗겨져요. 잘못 눌렀으면 되돌리기를 누르세요.</p>
     <div id="tuck" class="seg" role="group" aria-label="상의 입는 방식">
       <button id="tuck-out" data-tuck="0">내어 입기</button>
       <button id="tuck-in" data-tuck="1">넣어 입기</button>
@@ -137,7 +176,7 @@ button:disabled{opacity:.5;cursor:default;transform:none}
         <button id="size-small" data-size="small">작은 무늬</button>
         <button id="size-large" data-size="large">큰 무늬</button>
       </div>
-      <p id="tip" aria-live="polite"></p>
+      <p id="tip" class="tip" aria-live="polite"></p>
     </div>
     <h2 id="colorTitle">색</h2>
     <div id="paint" class="seg" role="group" aria-label="색을 바꿀 곳">
@@ -145,6 +184,20 @@ button:disabled{opacity:.5;cursor:default;transform:none}
       <button id="paint-line" data-paint="line">선 색</button>
     </div>
     <div id="colors" role="group" aria-labelledby="colorTitle"></div>
+    <div id="tones">
+      <label for="light"><b>명도</b><input id="light" type="range" min="-2" max="2" step="1"><small><span>어둡게</span><span>밝게</span></small></label>
+      <label for="vivid"><b>채도</b><input id="vivid" type="range" min="-2" max="2" step="1"><small><span>탁하게</span><span>선명하게</span></small></label>
+    </div>
+    <p id="colorTip" class="tip" aria-live="polite"></p>
+    <div id="mixBox">
+      <h2>배색</h2>
+      <div id="pair" class="tip"><i></i><i></i><span id="mixTip" aria-live="polite"></span></div>
+      <div id="mixes" role="group" aria-label="배색 해 보기">
+        <button id="mix-similar" data-mix="similar">유사색으로</button>
+        <button id="mix-opposite" data-mix="opposite">보색으로</button>
+        <button id="mix-tone" data-mix="tone">톤온톤으로</button>
+      </div>
+    </div>
     <p id="say" aria-live="polite"></p>
     <div id="tools">
       <button id="undo">되돌리기</button>
@@ -152,6 +205,15 @@ button:disabled{opacity:.5;cursor:default;transform:none}
     </div>
   </section>
 </main>
+<dialog id="faceBox" aria-labelledby="faceTitle">
+  <h2 id="faceTitle">얼굴 사진 넣기</h2>
+  <svg id="faceView" viewBox="110 24 180 164" tabindex="0" role="img" aria-label="얼굴 위치 맞추기. 끌거나 화살표 키로 움직입니다."></svg>
+  <input id="facePick" type="file" accept="image/*"><label for="facePick" id="facePickLabel">사진 고르기</label>
+  <label id="zoomRow" for="faceZoom" hidden>크기<input id="faceZoom" type="range" min="1" max="5" step="0.02" value="1"></label>
+  <p id="faceNote" aria-live="polite"></p>
+  <p>사진은 이 화면에서만 쓰여요. 저장하거나 다른 곳으로 보내지 않고, 화면을 닫거나 새로 열면 사라져요. 내 사진이나 허락받은 사진만 넣어 주세요.</p>
+  <div id="faceButtons"><button id="faceOff" hidden>원래 얼굴로</button><button id="faceCancel">취소</button><button id="faceUse" disabled>넣기</button></div>
+</dialog>
 <!-- 옷에 입체감을 주는 그늘 -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <linearGradient id="shade"><stop offset=".45" stop-color="#2E2640" stop-opacity="0"/><stop offset="1" stop-color="#2E2640" stop-opacity=".2"/></linearGradient>
@@ -159,16 +221,20 @@ button:disabled{opacity:.5;cursor:default;transform:none}
   <pattern id="fab-cotton" patternUnits="userSpaceOnUse" width="5" height="5"><path d="M0 2.5 H5 M2.5 0 V5" stroke="#2E2640" stroke-width=".7" opacity=".07"/></pattern>
   <pattern id="fab-denim" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(38)"><path d="M1.2 0 V5" stroke="#fff" stroke-width="1.5" opacity=".34"/><path d="M3.7 0 V5" stroke="#2E2640" stroke-width="1.3" opacity=".26"/></pattern>
   <pattern id="fab-knit" patternUnits="userSpaceOnUse" x="194" width="12" height="10"><path d="M0 0 L6 6 L12 0 M0 10 L6 16 L12 10 M0 -10 L6 -4 L12 -10" fill="none" stroke="#2E2640" stroke-width="2.4" opacity=".2"/><path d="M0 4 L6 10 L12 4 M0 -6 L6 0 L12 -6" fill="none" stroke="#fff" stroke-width="2.2" opacity=".3"/></pattern>
+  <pattern id="fab-wool" patternUnits="userSpaceOnUse" x="193" width="14" height="4.5"><path d="M0 4.5 L7 0 L14 4.5 M0 9 L7 4.5 L14 9 M0 0 L7 -4.5 L14 0" fill="none" stroke="#fff" stroke-width="1.1" opacity=".3"/><path d="M0 2 V4.5 M7 0 V2.5" stroke="#2E2640" stroke-width="1" opacity=".22"/></pattern>
   <linearGradient id="fab-leather" x2="1" y2=".22"><stop stop-color="#2E2640" stop-opacity=".22"/><stop offset=".16" stop-color="#2E2640" stop-opacity=".06"/><stop offset=".25" stop-color="#fff" stop-opacity=".72"/><stop offset=".33" stop-color="#fff" stop-opacity=".08"/><stop offset=".55" stop-color="#2E2640" stop-opacity=".2"/><stop offset=".68" stop-color="#fff" stop-opacity=".45"/><stop offset=".76" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#2E2640" stop-opacity=".3"/></linearGradient>
   <linearGradient id="fab-chiffon"><stop stop-color="#fff" stop-opacity=".1"/><stop offset=".3" stop-color="#fff" stop-opacity=".4"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".75" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <clipPath id="faceClip"><path d="M152 104 Q152 58 200 58 Q248 58 248 104 Q248 142 224 160 Q200 174 176 160 Q152 142 152 104Z"/></clipPath>
 </defs><defs id="linePatterns"></defs></svg>
 
 <script>
 {
-/* ===== 1. 색 목록: 이름과 색을 바꾸거나 더할 수 있습니다 ===== */
+/* ===== 1. 색 목록: [이름, 색, 색상환 각도, 느낌] =====
+   색상환 각도는 먼셀 10색상환 기준(빨강 0, 노랑 72, 초록 144, 파랑 216, 보라 288). 무채색은 null */
 const COLORS = [
-  ['흰색','#ffffff'],['검정','#3b3740'],['회색','#a9a8b3'],['남색','#34477f'],['하늘색','#9fd0f0'],
-  ['빨강','#e0525a'],['분홍','#f7a8bf'],['노랑','#fbd65b'],['초록','#5fa777'],['갈색','#96694c'],
+  ['흰색','#ffffff',null],['검정','#3b3740',null],['회색','#a9a8b3',null],['갈색','#96694c',36,'따뜻한'],['분홍','#f7a8bf',342,'따뜻한'],
+  ['빨강','#e0525a',0,'따뜻한'],['주황','#f4934f',36,'따뜻한'],['노랑','#fbd65b',72,'따뜻한'],['연두','#a9cf5a',108,'중성'],['초록','#5fa777',144,'중성'],
+  ['청록','#2f9c95',180,'차가운'],['하늘색','#9fd0f0',216,'차가운'],['남색','#34477f',252,'차가운'],['보라','#8a6cc4',288,'중성'],['자주','#b8457f',324,'중성'],
 ];
 const INK = '#2E2640';
 
@@ -216,6 +282,7 @@ const FABRICS = {
   cotton:{name:'면', puff:0, clear:1, head:'편안하고 자연스러운 느낌', tip:'광택이 적고 촉감이 부드러워서 차분하고 자연스러워 보여요.'},
   denim:{name:'데님', puff:1, clear:1, head:'튼튼하고 활동적인 느낌', tip:'두껍고 뻣뻣해서 옷의 모양이 또렷하게 잡혀요. 편한 옷차림에 잘 어울려요.'},
   knit:{name:'니트', puff:4, clear:1, head:'포근하고 따뜻한 느낌', tip:'실을 고리 모양으로 엮어 두툼하고 폭신해요. 부피감이 있어서 커 보일 수 있어요.'},
+  wool:{name:'모직', puff:1, clear:1, head:'점잖고 격식 있는 느낌', tip:'광택이 은은하고 모양이 잘 잡혀서 정장에 많이 써요. 보온성이 좋아 겨울옷에도 알맞아요.'},
   leather:{name:'가죽', puff:1.5, clear:1, head:'강하고 세련된 느낌', tip:'매끈한 광택이 빛을 반사해 눈에 잘 띄고, 커 보일 수 있어요.'},
   chiffon:{name:'시폰', puff:0, clear:.62, head:'가볍고 하늘하늘한 느낌', tip:'얇고 비쳐서 가벼워 보이고, 몸을 따라 부드럽게 흘러내려요. 안에 받쳐 입을 옷도 함께 생각해 보세요.'},
 };
@@ -224,8 +291,30 @@ const LINED = ['top','bottom','dress','outer'];   // 선, 무늬, 재질을 바�
 /* ===== 2. 그림 도우미 ===== */
 const rgb = hex => [1,3,5].map(i => parseInt(hex.slice(i, i+2), 16));
 const mix = (a, b, k) => '#' + rgb(a).map((v, i) => Math.round(v + (rgb(b)[i] - v) * k).toString(16).padStart(2, '0')).join('');
+const bright = hex => { const [r,g,b] = rgb(hex); return r*.3 + g*.59 + b*.11 };   // 0(어두움)~255(밝음)
+// 색을 명도(L), 채도(C), 색상(h)으로 나누어 따로 조절함 (사람 눈의 느낌에 맞춘 OKLCH 색 체계)
+const toLCH = hex => {
+  const [r, g, b] = rgb(hex).map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+  const l = Math.cbrt(.4122214708*r + .5363325363*g + .0514459929*b), m = Math.cbrt(.2119034982*r + .6806995451*g + .1073969566*b), n = Math.cbrt(.0883024619*r + .2817188376*g + .6299787005*b);
+  const A = 1.9779984951*l - 2.428592205*m + .4505937099*n, B = .0259040371*l + .7827717662*m - .808675766*n;
+  return [.2104542553*l + .793617785*m - .0040720468*n, Math.hypot(A, B), Math.atan2(B, A)];
+};
+const fromLCH = (L, C, h) => {
+  for (;; C *= .95) {   // 화면에 나타낼 수 없는 색이면 채도를 조금씩 낮춤
+    const A = C * Math.cos(h), B = C * Math.sin(h);
+    const l = (L + .3963377774*A + .2158037573*B) ** 3, m = (L - .1055613458*A - .0638541728*B) ** 3, n = (L - .0894841775*A - 1.291485548*B) ** 3;
+    const out = [4.0767416621*l - 3.3077115913*m + .2309699292*n, -1.2684380046*l + 2.6097574011*m - .3413193965*n, -.0041960863*l - .7034186147*m + 1.707614701*n];
+    if (C < .003 || out.every(v => v > -.002 && v < 1.002))
+      return '#' + out.map(v => { v = Math.min(1, Math.max(0, v)); return Math.round(255 * (v <= .0031308 ? 12.92 * v : 1.055 * v ** (1/2.4) - .055)).toString(16).padStart(2, '0') }).join('');
+  }
+};
+const shift = (hex, light, vivid) => {
+  if (!light && !vivid) return hex;
+  const [L, C, h] = toLCH(hex);
+  return fromLCH(light > 0 ? L + Math.max(0, .97 - L) * light * .38 : L * (1 + light * .17), C * (1 + vivid * (vivid > 0 ? .3 : .4)), h);
+};
 // 테두리와 주름 색: 밝은 옷은 어둡게, 아주 어두운 옷은 밝게 해서 선이 보이게 함
-const edge = (c, k = .3) => { const [r,g,b] = rgb(c); return r*.3 + g*.59 + b*.11 < 75 ? mix(c, '#ffffff', k*.8) : mix(c, INK, k) };
+const edge = (c, k = .3) => { return bright(c) < 75 ? mix(c, '#ffffff', k*.8) : mix(c, INK, k) };
 // 왼쪽 그림을 그리면 오른쪽에도 뒤집어 그림
 const both = s => s + `<g transform="translate(400 0) scale(-1 1)">${s}</g>`;
 // 선이나 무늬 한 칸 만들기 (lean: 소매처럼 기울어진 부분에서 선도 함께 기울임)
@@ -295,7 +384,7 @@ const ITEMS = {
       + both(line('M146 380 Q168 384 174 358', c) + line('M149 440 L157 656', c, DASH)
         + flat('M150 662 Q172 670 195.5 662 L195 682 Q172 690 150 682Z', mix(c, '#ffffff', .35), edge(c)))
       + `<circle cx="200" cy="346" r="4.5" fill="#f3cf7a" stroke="${INK}" stroke-width="1"/>`},
-  slacks:{slot:'bottom', name:'정장풍 바지', view:'100 326 200 366', color:'검정',
+  slacks:{slot:'bottom', name:'정장풍 바지', made:'wool', view:'100 326 200 366', color:'검정',
     torso:c => cloth('M155 334 H245 Q262 376 258 430 L250 690 H207 L202 448 H198 L193 690 H150 L142 430 Q138 376 155 334Z', c)
       + line('M151 350 Q200 358 249 350 M200 354 V446', c)
       + both(line('M172 356 Q170 500 172 686', c) + line('M151 368 L160 398', c) + line('M166 338 V350', c))},
@@ -323,7 +412,7 @@ const ITEMS = {
     arms:c => both(cloth('M143 198 Q104 200 103 246 Q104 266 120 272 Q138 278 154 270 Q160 250 164 224', c)
       + line('M126 214 Q118 240 124 270 M142 214 Q136 240 140 272', c))},
   /* --- 겉옷 --- */
-  blazer:{slot:'outer', name:'정장풍 재킷', view:'70 172 260 260', color:'남색',
+  blazer:{slot:'outer', name:'정장풍 재킷', made:'wool', view:'70 172 260 260', color:'남색',
     torso:c => both(cloth('M166 185 L193 292 L190 416 Q162 426 135 416 L141 270 Q131 230 140 197Z', c)
       + line('M144 356 H172', c, 'stroke-width="5"')
       + cloth('M168 180 L194 292 Q172 268 160 244 L170 236 L152 230 L156 190Z', c))
@@ -417,41 +506,56 @@ const LINING = {
   skirt:'M156 334 H244 L270 508 Q200 524 130 508Z',
   pants:'M157 334 H243 L256 430 L247 674 H208 L202 448 H198 L192 674 H153 L144 430Z',
 };
-const body = (s, l, up, low, lining) => both(flat('M147 396 Q150 500 160 560 Q160 640 167 690 L150 716 Q170 726 190 716 L185 690 Q194 600 192 560 L199 424 V390Z', s, l))
+const body = (s, l, up, low, lining, modest) => both(flat('M147 396 Q150 500 160 560 Q160 640 167 690 L150 716 Q170 726 190 716 L185 690 Q194 600 192 560 L199 424 V390Z', s, l))
   + flat('M184 150 H216 V186 L257 201 Q258 250 243 330 L253 400 H147 L157 330 Q142 250 143 201 L184 186Z', s, l)
   + `<path d="M185 160 H215 V172 Q200 184 185 172Z" fill="${l}" opacity=".45"/>`
   // 회색 기본 옷: 옷을 입지 않은 쪽에 보이고, 비치는 상의의 안감도 됨
-  + (low ? flat('M156 334 H244 L254 400 L250 474 H203 L200 430 L197 474 H150 L146 400Z', INNER, INNERLINE) : '')
+  + (low && modest ? flat(LINING.pants, INNER, INNERLINE) : low ? flat('M156 334 H244 L254 400 L250 474 H203 L200 430 L197 474 H150 L146 400Z', INNER, INNERLINE) : '')
   + (lining ? `<path d="${LINING[lining]}" fill="#fff"/>` : '')
   + (up ? flat('M164 193 Q200 262 236 193 L246 197 L247 270 L243 330 L248 352 Q200 360 152 352 L157 330 L153 270 L154 197Z', INNER, INNERLINE) : '');
 const arms = (s, l) => both(flat('M143 201 Q128 214 119 300 Q110 360 104 396 Q94 420 101 434 Q110 442 118 430 Q124 416 121 400 Q135 350 143 296 L157 232', s, l));
-const head = (p, l) => both(`<circle cx="151" cy="120" r="9" fill="${p.skin}" stroke="${l}" stroke-width="2.5"/>`)
-  + flat('M152 104 Q152 58 200 58 Q248 58 248 104 Q248 142 224 160 Q200 174 176 160 Q152 142 152 104Z', p.skin, l)
-  + both(`<ellipse cx="181" cy="118" rx="4.6" ry="6.2" fill="${INK}"/><circle cx="182.5" cy="115.5" r="1.6" fill="#fff"/><path d="M172 103 Q181 98 189 102" fill="none" stroke="${p.hair}" stroke-width="3" stroke-linecap="round"/><ellipse cx="170" cy="134" rx="8" ry="5" fill="#f58a93" opacity=".5"/>`
+const FACE = 'M152 104 Q152 58 200 58 Q248 58 248 104 Q248 142 224 160 Q200 174 176 160 Q152 142 152 104Z';
+const cartoon = (p, l) => both(`<ellipse cx="181" cy="118" rx="4.6" ry="6.2" fill="${INK}"/><circle cx="182.5" cy="115.5" r="1.6" fill="#fff"/><path d="M172 103 Q181 98 189 102" fill="none" stroke="${p.hair}" stroke-width="3" stroke-linecap="round"/><ellipse cx="170" cy="134" rx="8" ry="5" fill="#f58a93" opacity=".5"/>`
     + (p.glasses ? `<circle cx="180" cy="118" r="14" fill="#fff" fill-opacity=".25" stroke="#6A55B5" stroke-width="3"/><path d="M194 116 Q197 113 200 113 M166 116 L153 113" fill="none" stroke="#6A55B5" stroke-width="3"/>` : ''))
-  + `<path d="M199 126 Q196 132 201 133" fill="none" stroke="${l}" stroke-width="2.5" stroke-linecap="round"/><path d="M190 144 Q200 153 210 144" fill="none" stroke="#a8474f" stroke-width="3" stroke-linecap="round"/><g fill="${p.hair}">${p.front}</g>`;
+  + `<path d="M199 126 Q196 132 201 133" fill="none" stroke="${l}" stroke-width="2.5" stroke-linecap="round"/><path d="M190 144 Q200 153 210 144" fill="none" stroke="#a8474f" stroke-width="3" stroke-linecap="round"/>`;
+// 얼굴 사진: 얼굴 모양 안쪽에만 보임. x, y는 사진 가운데의 위치, zoom은 크기
+const photoArt = f => {
+  const k = Math.max(100 / f.w, 116 / f.h) * f.zoom;
+  return `<g clip-path="url(#faceClip)"><image href="${f.url}" x="${f.x - f.w * k / 2}" y="${f.y - f.h * k / 2}" width="${f.w * k}" height="${f.h * k}" preserveAspectRatio="none"/></g><path d="${FACE}" fill="none" stroke="#c98f74" stroke-width="2.5"/>`;
+};
+const head = (p, l, f) => both(`<circle cx="151" cy="120" r="9" fill="${p.skin}" stroke="${l}" stroke-width="2.5"/>`)
+  + flat(FACE, p.skin, l) + (f ? photoArt(f) : cartoon(p, l)) + `<g fill="${p.hair}">${p.front}</g>`;
 
 /* ===== 5. 상태: 지금 무엇을 입고 있는지 ===== */
 const KEY = 'codi-lab-2';
+const madeOf = id => ITEMS[id].only || ITEMS[id].made || 'cotton';   // 처음 재질
 const start = () => ({
   wear:{top:'tee', bottom:'jeans', dress:null, outer:null, shoes:'sneakers', hat:null},
   color:Object.fromEntries(Object.entries(ITEMS).map(([id, it]) => [id, it.color])),
   tuck:Object.fromEntries(Object.entries(ITEMS).filter(([, it]) => it.slot === 'top').map(([id, it]) => [id, !!it.tucked])),
   line:Object.fromEntries(Object.entries(ITEMS).filter(([, it]) => LINED.includes(it.slot)).map(([id]) => [id, {kind:'none', color:null, size:'large'}])),
-  fabric:Object.fromEntries(Object.entries(ITEMS).filter(([, it]) => LINED.includes(it.slot)).map(([id, it]) => [id, it.only || 'cotton'])),
+  fabric:Object.fromEntries(Object.entries(ITEMS).filter(([, it]) => LINED.includes(it.slot)).map(([id]) => [id, madeOf(id)])),
+  tone:Object.fromEntries(Object.keys(ITEMS).map(id => [id, {light:0, vivid:0}])),
 });
 let look = start(), who = 'gaon', tab = 'top', past = [], paint = 'cloth', group = 'line', groupFor = '';
 try { const s = JSON.parse(sessionStorage.getItem(KEY)); if (s) { ({who, tab} = s); look = {...start(), ...s.look} } } catch {}
 
 const $ = id => document.getElementById(id);
-const code = name => COLORS.find(c => c[0] === name)[1];
-const hex = id => code(look.color[id]);
+const colorInfo = name => { const [n, code, angle, warm] = COLORS.find(c => c[0] === name); return {code, angle, warm} };
+const code = name => colorInfo(name).code;
+const toneOf = id => look.tone[id];
+const hex = id => shift(code(look.color[id]), toneOf(id).light, toneOf(id).vivid);
+// 예: 밝은 하늘색, 어둡고 탁한 빨강
+const colorName = id => {
+  const {light, vivid} = toneOf(id), v = vivid > 0 ? '선명한 ' : vivid < 0 ? '탁한 ' : '';
+  return (light ? (light > 0 ? ['밝고 ', '밝은 '] : ['어둡고 ', '어두운 '])[v ? 0 : 1] : '') + v + look.color[id];
+};
 const fabricOf = id => look.fabric[id] || 'cotton';
 const sheer = id => !!id && FABRICS[fabricOf(id)].clear < 1;   // 비치는 옷인지
 const sizeOf = id => SIZES[look.line[id].size] || SIZES.large;
 const kindOf = id => look.line[id]?.kind || 'none';
 // 선 색을 아직 고르지 않았으면 옷 색과 잘 구별되는 색을 씀
-const lineColor = id => look.line[id].color || (['검정','남색','빨강','초록','갈색'].includes(look.color[id]) ? '흰색' : '남색');
+const lineColor = id => look.line[id].color || (bright(hex(id)) < 142 ? '흰색' : '남색');
 const draw = (id, part, tucked) => {
   if (!id || !ITEMS[id][part]) return '';
   pen = kindOf(id) === 'none' ? '' : `line-${id}-${part}`;
@@ -463,8 +567,9 @@ const draw = (id, part, tucked) => {
 const printName = id => MOTIFS[kindOf(id)] ? `${sizeOf(id).name} ${MOTIFS[kindOf(id)].name}` : LINES[kindOf(id)].name;
 function drawPatterns() {
   $('linePatterns').innerHTML = Object.keys(look.line).filter(id => kindOf(id) !== 'none').map(id => {
-    // 옷과 선이 같은 색이면 선이 사라지지 않게 조금 다른 색으로
-    const c = lineColor(id) === look.color[id] ? edge(hex(id), .3) : code(lineColor(id));
+    // 옷과 선이 거의 같은 색이면 선이 사라지지 않게 조금 다른 색으로
+    const ink = code(lineColor(id)), same = rgb(ink).every((v, i) => Math.abs(v - rgb(hex(id))[i]) < 24);
+    const c = same ? edge(hex(id), .3) : ink;
     const more = [kindOf(id), c, hex(id), sizeOf(id).scale];
     return pattern(`line-${id}-torso`, ...more) + pattern(`line-${id}-arms`, ...more, 13, 126);
   }).join('');
@@ -501,23 +606,67 @@ $('fabrics').innerHTML = Object.entries(FABRICS).map(([k, v]) => {
 }).join('');
 const press = (sel, test) => document.querySelectorAll(sel).forEach(b => b.setAttribute('aria-pressed', !!test(b.dataset)));
 
+/* ===== 색의 효과와 배색 ===== */
+// 따뜻하고 밝은 색은 팽창, 차갑고 어두운 색은 수축되어 보임
+function colorEffect(id) {
+  const {warm} = colorInfo(look.color[id]), L = toLCH(hex(id))[0];
+  const depth = L > .78 ? '밝은' : L < .5 ? '어두운' : '';
+  const score = (warm === '따뜻한') - (warm === '차가운') + (depth === '밝은') - (depth === '어두운');
+  const kind = [warm === '중성' ? '따뜻하지도 차갑지도 않은' : warm || '무채색인', depth].filter(Boolean);
+  const what = warm ? `${kind.join(', ')} 색이에요.` : `${depth ? depth + ' ' : ''}무채색이에요. 무채색은 색상과 채도가 없고 명도만 있어요.`;
+  return score > 0 ? [`팽창되어 보이는 색`, `${what} 실제보다 크고 가까워 보일 수 있어요.`]
+    : score < 0 ? [`수축되어 보이는 색`, `${what} 실제보다 작고 멀어 보일 수 있어요.`]
+    : [`팽창과 수축이 뚜렷하지 않은 색`, `${what} 명도를 바꾸면 느낌이 어떻게 달라지는지 살펴보세요.`];
+}
+// 배색을 볼 두 옷: 겉옷이나 상의 + 하의, 원피스는 겉옷이나 신발과 함께
+const pairOf = w => w.dress ? (w.outer ? [w.outer, w.dress] : [w.dress, w.shoes]) : [w.outer || w.top, w.bottom];
+const gap = (a, b) => { const d = Math.abs(a - b) % 360; return Math.min(d, 360 - d) };
+function harmony(a, b) {
+  const x = colorInfo(look.color[a]).angle, y = colorInfo(look.color[b]).angle;
+  if (x === null && y === null) return ['무채색 배색', '색상이 없어서 차분하고 단정해 보여요. 명도 차이를 크게 하면 또렷해져요.'];
+  if (x === null || y === null) return ['무채색과 유채색의 배색', '무채색이 유채색을 돋보이게 해 주어 안정되고 깔끔해 보여요.'];
+  if (look.color[a] === look.color[b]) return hex(a) === hex(b) ? ['같은 색 배색', '한 가지 색으로 이어져 통일감이 있고 길어 보일 수 있어요.'] : ['톤온톤 배색', '같은 색상에서 명도나 채도만 달라서 통일감이 있으면서도 단조롭지 않아요.'];
+  const d = gap(x, y);
+  return d <= 45 ? ['유사색 배색', '색상환에서 가까운 색끼리 어울려 부드럽고 자연스러워 보여요.']
+    : d >= 160 ? ['보색 배색', '색상환에서 마주 보는 색이라 서로를 선명하게 해 주어 강렬하고 활기차 보여요.']
+    : ['색상 차이가 있는 배색', '유사색보다 변화가 있고 보색보다 부드러워서 경쾌해 보여요.'];
+}
+// 첫 번째 옷에 맞춰 두 번째 옷의 색을 바꿈
+function mixTo(kind) {
+  const [a, b] = pairOf(look.wear), mine = look.color[a], x = colorInfo(mine).angle;
+  if (kind === 'tone') {
+    look.color[b] = mine;
+    look.tone[b] = {light: toLCH(hex(a))[0] > .68 ? -2 : 2, vivid: toneOf(a).vivid};
+    return;
+  }
+  const want = kind === 'opposite' ? 180 : 36;
+  look.color[b] = COLORS.filter(([n,, angle]) => angle !== null && n !== mine && n !== '갈색')
+    .sort((p, q) => Math.abs(gap(x, p[2]) - want) - Math.abs(gap(x, q[2]) - want))[0][0];
+  look.tone[b] = {light:0, vivid:0};
+}
+
+let face = null;   // 넣은 얼굴 사진 {url, w, h, x, y, zoom}. 기기에도 저장하지 않음
 let shown = {wear:{}}, shownWho, shownTab;
 function drawDoll() {
   const p = PEOPLE[who], l = mix(p.skin, '#7a3b2e', .4), {fit, lift} = fitter(p), w = look.wear;
   const tucked = !!(w.top && w.bottom && look.tuck[w.top]);
   // 방금 입은 옷만 움직이며 나타남
-  const put = (slot, part) => { const s = draw(w[slot], part, tucked); return s && `<g class="${shownWho === who && shown.wear[slot] !== w[slot] ? 'wear' : ''}">${s}</g>` };
+  const put = (slot, part) => { const s = draw(w[slot], part, tucked); return s && `<g data-off="${slot}" class="${shownWho === who && shown.wear[slot] !== w[slot] ? 'wear' : ''}">${s}</g>` };
   const top = put('top', 'torso'), bottom = put('bottom', 'torso');
   $('doll').innerHTML = `<rect x="56" y="-10" width="288" height="712" rx="144" fill="var(--bg)" opacity=".85"/>
     <ellipse cx="200" cy="722" rx="${118 * p.wide[3]}" ry="15" fill="${INK}" opacity=".16"/>
     <g class="${shownWho === who ? '' : 'arrive'}"><g transform="translate(0 ${lift.toFixed(1)})"><g fill="${p.hair}">${p.back}</g>`
     + fit(body(p.skin, l, (!w.top || sheer(w.top)) && (!w.dress || sheer(w.dress)), !w.bottom && !w.dress,
-      sheer(w.dress) || (sheer(w.bottom) && w.bottom === 'skirt') ? 'skirt' : sheer(w.bottom) ? 'pants' : '') + put('shoes', 'torso') + (tucked ? top + bottom : bottom + top) + put('dress', 'torso')
-      + arms(p.skin, l) + (w.outer && !sheer(w.outer) ? '' : put('top', 'arms') + put('dress', 'arms')) +   // 겉옷을 입으면 안쪽 소매는 가려짐
+      sheer(w.dress) || (sheer(w.bottom) && w.bottom === 'skirt') ? 'skirt' : sheer(w.bottom) ? 'pants' : '', !!face) + put('shoes', 'torso') + (tucked ? top + bottom : bottom + top) + put('dress', 'torso')
+      + arms(p.skin, l) + (face && !w.top && !w.dress ? both(flat(SHORT, INNER, INNERLINE)) : '')
+      + (w.outer && !sheer(w.outer) ? '' : put('top', 'arms') + put('dress', 'arms')) +   // 겉옷을 입으면 안쪽 소매는 가려짐
        put('outer', 'torso') + put('outer', 'arms'))
-    + head(p, l) + put('hat', 'torso') + '</g></g>';
+    + head(p, l, face) + put('hat', 'torso') + '</g></g>';
   shown = structuredClone(look); shownWho = who;
 }
+const withWord = s => (s.charCodeAt(s.length - 1) - 44032) % 28 ? '과' : '와';   // 받침에 따라 와/과
+// 설명 상자 쓰기 (내용이 바뀔 때만)
+const write = (id, [head, text]) => { const t = `<b>${head}</b>${text}`; if ($(id).dataset.t !== t) { $(id).dataset.t = t; $(id).innerHTML = t } };
 function render() {
   const w = look.wear, on = w[tab];
   drawPatterns();
@@ -556,14 +705,35 @@ function render() {
     : group === 'line' && MOTIFS[kind] ? {head:'지금은 무늬가 들어 있어요', tip:'선을 고르면 무늬 대신 선이 들어가요.'}
     : group === 'motif' && LINES[kind] ? {head:'지금은 선이 들어 있어요', tip:'무늬를 고르면 선 대신 무늬가 들어가요.'}
     : MOTIFS[kind] ? {head:MOTIFS[kind].head, tip:`${MOTIFS[kind].tip} ${sizeOf(on).tip}`} : LINES[kind];
-  const tip = `<b>${info.head}</b>${info.tip}`;
-  if ($('tip').innerHTML !== tip) $('tip').innerHTML = tip;
+  write('tip', [info.head, info.tip]);
   press('#tuck button', d => w.top && look.tuck[w.top] === (d.tuck === '1'));
   $('tuck').hidden = !(tab === 'top' && w.top && w.bottom);
   $('colorTitle').textContent = on ? `${ITEMS[on].name} 색` : '위에서 하나를 고르면 색을 바꿀 수 있어요';
   $('colors').hidden = !on;
-  const list = ['hat','outer','dress','top','bottom','shoes'].map(s => w[s]).filter(Boolean).map(id => `${look.color[id]} ${fabricOf(id) === (ITEMS[id].only || 'cotton') ? '' : FABRICS[fabricOf(id)].name + ' '}${ITEMS[id].name}${kindOf(id) === 'none' ? '' : `(${printName(id)})`}`);
+  // 명도와 채도, 색의 효과
+  const toning = !!on && paint === 'cloth', gray = on && colorInfo(look.color[on]).angle === null;
+  $('tones').hidden = $('colorTip').hidden = !toning;
+  if (toning) {
+    const base = code(look.color[on]), {light, vivid} = toneOf(on), steps = [-2,-1,0,1,2];
+    $('light').value = light;
+    $('vivid').value = vivid;
+    $('vivid').disabled = gray;
+    $('light').style.setProperty('--ramp', `linear-gradient(90deg,${steps.map(v => shift(base, v, vivid))})`);
+    $('vivid').style.setProperty('--ramp', `linear-gradient(90deg,${steps.map(v => shift(base, light, v))})`);
+    write('colorTip', colorEffect(on));
+  }
+  // 배색
+  const [a, b] = pairOf(w), both2 = !!(a && b);
+  $('mixBox').hidden = !both2;
+  if (both2) {
+    [a, b].forEach((id, i) => $('pair').children[i].style.background = hex(id));
+    const [name, text] = harmony(a, b);
+    write('mixTip', [name, `${ITEMS[a].name}${withWord(ITEMS[a].name)} ${ITEMS[b].name}: ${text}`]);
+    document.querySelectorAll('#mixes button').forEach(m => m.disabled = colorInfo(look.color[a]).angle === null);
+  }
+  const list = ['hat','outer','dress','top','bottom','shoes'].map(s => w[s]).filter(Boolean).map(id => `${colorName(id)} ${fabricOf(id) === madeOf(id) ? '' : FABRICS[fabricOf(id)].name + ' '}${ITEMS[id].name}${kindOf(id) === 'none' ? '' : `(${printName(id)})`}`);
   $('say').textContent = `${PEOPLE[who].name}의 코디: ${list.join(', ') || '아직 입은 옷이 없어요'}`;
+  $('hint').hidden = !list.length;
   $('undo').disabled = !past.length;
   $('reset').disabled = JSON.stringify(look) === JSON.stringify(start());
   try { sessionStorage.setItem(KEY, JSON.stringify({look, who, tab})) } catch {}
@@ -571,6 +741,8 @@ function render() {
 
 /* ===== 7. 누르기 ===== */
 document.querySelector('main').addEventListener('click', e => {
+  const off = e.target.closest('[data-off]');
+  if (off) return change(() => look.wear[off.dataset.off] = null);   // 캐릭터가 입은 옷을 누르면 벗기
   const b = e.target.closest('button');
   if (!b) return;
   const d = b.dataset, on = look.wear[tab];
@@ -579,6 +751,7 @@ document.querySelector('main').addEventListener('click', e => {
   else if (d.item) change(() => wear(d.item));
   else if (d.line) change(() => look.line[on].kind = d.line);
   else if (d.group) { group = d.group; render() }
+  else if (d.mix) change(() => mixTo(d.mix));
   else if (d.fabric) change(() => look.fabric[on] = d.fabric);
   else if (d.size) change(() => look.line[on].size = d.size);
   else if (d.paint) { paint = d.paint; render() }
@@ -587,6 +760,88 @@ document.querySelector('main').addEventListener('click', e => {
   else if (b.id === 'reset') change(() => look = start());   // 처음 옷과 처음 색으로
   else if (b.id === 'undo') { look = JSON.parse(past.pop()); render() }
 });
+$('tones').addEventListener('input', e => change(() => look.tone[look.wear[tab]][e.target.id] = +e.target.value));
+
+/* ===== 8. 얼굴 사진 넣기 ===== */
+let trying = null;   // 창에서 맞추고 있는 사진
+function drawFace() {
+  const p = PEOPLE[who], l = mix(p.skin, '#7a3b2e', .4);
+  if (trying) {   // 사진이 얼굴 밖으로 벗어나 빈 곳이 생기지 않게 함
+    const k = Math.max(100 / trying.w, 116 / trying.h) * trying.zoom, dx = (trying.w * k - 98) / 2, dy = (trying.h * k - 114) / 2;
+    trying.x = Math.min(200 + dx, Math.max(200 - dx, trying.x));
+    trying.y = Math.min(112 + dy, Math.max(112 - dy, trying.y));
+  }
+  $('faceView').innerHTML = `<g fill="${p.hair}">${p.back}</g>${head(p, l, trying)}`;
+  $('zoomRow').hidden = !trying;
+  $('faceUse').disabled = !trying;
+  $('facePickLabel').textContent = trying ? '다른 사진 고르기' : '사진 고르기';
+}
+const note = t => $('faceNote').textContent = t;
+const forget = f => { if (f && f.url !== face?.url) URL.revokeObjectURL(f.url) };
+$('faceOpen').addEventListener('click', () => {
+  trying = face && {...face};
+  $('faceZoom').value = trying ? trying.zoom : 1;
+  $('faceOff').hidden = !face;
+  note(trying ? '사진을 끌어서 위치를 맞추세요.' : '얼굴이 정면으로 크게 나온 사진이 좋아요.');
+  drawFace();
+  $('faceBox').showModal();
+});
+$('facePick').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  const source = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = source;
+    await img.decode();
+    // 화면에 필요한 만큼만 줄여서 씀 (사진 속 촬영 장소 같은 정보도 함께 없어짐)
+    const k = Math.min(1, 1000 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.naturalWidth * k));
+    c.height = Math.max(1, Math.round(img.naturalHeight * k));
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise(done => c.toBlob(done, 'image/jpeg', .9));
+    forget(trying);
+    trying = {url:URL.createObjectURL(blob), w:c.width, h:c.height, x:200, y:112, zoom:1};
+    $('faceZoom').value = 1;
+    note('사진을 끌어서 위치를 맞추고, 크기를 조절해 보세요.');
+    drawFace();
+  } catch { note('사진을 열 수 없어요. 다른 사진을 골라 주세요.') }
+  URL.revokeObjectURL(source);
+});
+$('faceZoom').addEventListener('input', e => {
+  if (!trying) return;
+  const z = +e.target.value, k = z / trying.zoom;   // 얼굴 가운데를 기준으로 크게, 작게
+  trying.x = 200 + (trying.x - 200) * k;
+  trying.y = 112 + (trying.y - 112) * k;
+  trying.zoom = z;
+  drawFace();
+});
+let grab = null;
+$('faceView').addEventListener('pointerdown', e => { if (trying) { grab = [e.clientX, e.clientY]; e.currentTarget.setPointerCapture(e.pointerId) } });
+$('faceView').addEventListener('pointermove', e => {
+  if (!grab || !trying) return;
+  const k = 1 / e.currentTarget.getScreenCTM().a;
+  trying.x += (e.clientX - grab[0]) * k;
+  trying.y += (e.clientY - grab[1]) * k;
+  grab = [e.clientX, e.clientY];
+  drawFace();
+});
+for (const t of ['pointerup', 'pointercancel']) $('faceView').addEventListener(t, () => grab = null);
+$('faceView').addEventListener('keydown', e => {
+  const move = {ArrowLeft:[-3,0], ArrowRight:[3,0], ArrowUp:[0,-3], ArrowDown:[0,3]}[e.key];
+  if (!move || !trying) return;
+  e.preventDefault();
+  trying.x += move[0];
+  trying.y += move[1];
+  drawFace();
+});
+const setFace = f => { const old = face; face = f; forget(old); $('faceBox').close(); render() };
+$('faceUse').addEventListener('click', () => setFace(trying));
+$('faceOff').addEventListener('click', () => setFace(null));
+$('faceCancel').addEventListener('click', () => $('faceBox').close());
+$('faceBox').addEventListener('close', () => { forget(trying); trying = null });
+
 render();
 }
 </script>
