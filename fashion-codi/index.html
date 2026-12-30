@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>코디 연구소</title>
-<meta name="claude:search" content="중학생 의생활 수업용 옷 입히기 웹앱. 캐릭터 네 명 중 하나를 고르고 상의, 하의, 원피스, 겉옷, 신발, 모자를 눌러서 입히며 색과 입는 방식을 바꾼다. 옷에 가로선, 사선 같은 선이나 물방울, 꽃, 동물 같은 무늬를 넣고 면, 가죽, 시폰 같은 재질을 바꾸고, 색의 명도와 채도, 배색을 조절하며 그 효과를 읽는다. 입은 옷을 누르면 벗겨지고, 얼굴 사진을 골라 캐릭터 얼굴에 넣을 수 있다. 보라와 분홍의 말랑한 점토 느낌 화면이며 종이 인형 옷 입히기 놀이와 비슷하다.">
+<meta name="claude:search" content="중학생 의생활 수업용 옷 입히기 웹앱. 캐릭터 네 명 중 하나를 고르고 상의, 하의, 원피스, 겉옷, 신발, 모자를 눌러서 입히며 색과 입는 방식을 바꾼다. 옷에 가로선, 사선 같은 선이나 물방울, 꽃, 동물 같은 무늬를 넣고 면, 가죽, 시폰 같은 재질을 바꾸고, 색의 명도와 채도, 배색을 조절하며 그 효과를 읽는다. 입은 옷을 누르면 벗겨지고, 얼굴 사진을 넣거나 A·H·X라인 실루엣을 나란히 비교할 수 있다. 보라와 분홍의 말랑한 점토 느낌 화면이며 종이 인형 옷 입히기 놀이와 비슷하다.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Nanum+Gothic:wght@400;700&display=swap">
@@ -88,8 +88,9 @@ button:disabled{opacity:.5;cursor:default;transform:none}
 #hint{margin:14px 0 0;font-size:15px;word-break:keep-all}
 #doll [data-off]{cursor:pointer}
 @media(hover:hover){#doll [data-off]:hover{filter:brightness(1.07)}}
-#faceOpen{position:absolute;z-index:1;left:16px;bottom:16px;width:84px;padding:8px 6px;border-radius:24px;font-size:16px;line-height:1.15;word-break:keep-all}
-#faceOpen svg{display:block;width:28px;height:28px;margin:0 auto 4px}
+#side{position:absolute;z-index:1;left:16px;bottom:16px;width:84px;display:grid;gap:10px}
+#side button{padding:8px 6px;border-radius:24px;font-size:16px;line-height:1.15;word-break:keep-all}
+#side svg{display:block;width:28px;height:28px;margin:0 auto 4px}
 dialog{width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;border:0;border-radius:36px;padding:22px;background:var(--bg);color:var(--ink);box-shadow:0 20px 50px #2e264066,inset 0 5px 8px #fff}
 dialog::backdrop{background:#2e264099}
 dialog[open]{animation:rise .35s ease-out}
@@ -100,10 +101,19 @@ dialog p{margin:12px 0;font-size:15px;word-break:keep-all}
 #facePick{position:absolute;opacity:0;width:1px;height:1px}
 #facePick+label{display:grid;place-items:center;min-height:50px;margin-top:14px;border-radius:24px;background:var(--point);box-shadow:var(--clay-color);font:19px var(--title);cursor:pointer}
 #zoomRow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin-top:8px;font:18px var(--title)}
+#nameRow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin-top:8px;font:18px var(--title)}
+#faceName{height:48px;border:0;border-radius:20px;padding:0 16px;background:#eee4f5;box-shadow:var(--clay-in);color:var(--ink);font:17px "Nanum Gothic",sans-serif}
+#faceName:focus-visible{outline:3px solid var(--main);outline-offset:2px}
 #faceZoom{height:44px;accent-color:var(--main)}
-#faceButtons{display:flex;gap:10px;position:sticky;bottom:-22px;margin:0 -8px -22px;padding:10px 8px 20px;background:linear-gradient(#fbf8ff00,var(--bg) 25%)}
-#faceButtons button{flex:1;min-height:50px;border-radius:24px;padding:0 6px}
+#faceButtons,#shapeButtons{display:flex;gap:10px;position:sticky;bottom:-22px;margin:6px -8px -22px;padding:10px 8px 20px;background:linear-gradient(#fbf8ff00,var(--bg) 25%)}
 #faceUse{background:var(--main);color:#fff;box-shadow:var(--clay-color)}
+#shapeBox{width:min(820px,calc(100vw - 24px))}
+#shapes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2vw,16px)}
+#shapes button{padding:10px 4px 12px;border-radius:28px;font-size:clamp(18px,3vw,23px)}
+#shapes [aria-pressed=true]{background:var(--point);box-shadow:var(--clay-color)}
+#shapes svg{display:block;width:100%;aspect-ratio:300/770;height:auto;max-height:min(44vh,400px);margin-bottom:6px}
+#faceButtons button,#shapeButtons button{flex:1;min-height:50px;border-radius:24px;padding:0 6px}
+#shapeWear{background:var(--main);color:#fff;box-shadow:var(--clay-color)}
 #say{margin:18px 0 14px;word-break:keep-all}
 #tools{display:flex;gap:14px;position:sticky;bottom:0;z-index:1;margin:0 -8px;padding:10px 8px 16px;background:linear-gradient(#fbf8ff00,var(--bg) 30%)}
 #tools button{flex:1;border-radius:24px;min-height:50px}
@@ -139,7 +149,8 @@ dialog p{margin:12px 0;font-size:15px;word-break:keep-all}
   h1{width:min-content;font-size:24px}
   #stage{margin:8px 0 8px 8px;border-radius:30px}
   #people{gap:6px;right:10px}
-  #faceOpen{left:10px;bottom:10px;width:76px;font-size:15px}
+  #side{left:10px;bottom:10px;width:76px;gap:8px}
+  #side button{font-size:15px}
   #people button{width:52px;padding:3px 0 4px;font-size:14px}
   #people svg{height:32px}
 }
@@ -151,7 +162,10 @@ dialog p{margin:12px 0;font-size:15px;word-break:keep-all}
   <section id="stage" aria-label="캐릭터">
     <h1>코디 연구소</h1>
     <svg id="doll" viewBox="0 -28 400 790" preserveAspectRatio="xMidYMax meet" role="img" aria-labelledby="say"></svg>
-    <button id="faceOpen"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M9 7 L11 4 H17 L19 7 H23 Q26 7 26 10 V21 Q26 24 23 24 H5 Q2 24 2 21 V10 Q2 7 5 7Z" fill="#6A55B5"/><circle cx="14" cy="15.5" r="5.6" fill="#fff"/><circle cx="14" cy="15.5" r="3" fill="#FFAFCC"/></svg>얼굴 사진 넣기</button>
+    <div id="side">
+    <button id="shapeOpen"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M7.5 4 L13 24 H2Z" fill="#6A55B5"/><path d="M15 4 H26 L22.5 13 L26 24 H15 L18.5 13Z" fill="#FFAFCC"/></svg>실루엣 비교</button>
+    <button id="faceOpen"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M9 7 L11 4 H17 L19 7 H23 Q26 7 26 10 V21 Q26 24 23 24 H5 Q2 24 2 21 V10 Q2 7 5 7Z" fill="#6A55B5"/><circle cx="14" cy="15.5" r="5.6" fill="#fff"/><circle cx="14" cy="15.5" r="3" fill="#FFAFCC"/></svg><span id="faceOpenText">얼굴 사진 넣기</span></button>
+    </div>
     <div id="people" role="group" aria-label="캐릭터 고르기"></div>
   </section>
   <section id="panel" aria-label="옷장">
@@ -205,13 +219,28 @@ dialog p{margin:12px 0;font-size:15px;word-break:keep-all}
     </div>
   </section>
 </main>
+<dialog id="shapeBox" aria-labelledby="shapeTitle">
+  <h2 id="shapeTitle">실루엣 비교</h2>
+  <div id="shapes" role="group" aria-label="실루엣 고르기"></div>
+  <div class="seg" role="group" aria-label="보는 방법">
+    <button id="view-real" data-view="real">옷 보기</button>
+    <button id="view-plain" data-view="plain">윤곽만 보기</button>
+  </div>
+  <p id="shapeTip" class="tip" aria-live="polite"></p>
+  <div id="shapeButtons"><button id="shapeClose">닫기</button><button id="shapeWear"></button></div>
+</dialog>
 <dialog id="faceBox" aria-labelledby="faceTitle">
   <h2 id="faceTitle">얼굴 사진 넣기</h2>
   <svg id="faceView" viewBox="110 24 180 164" tabindex="0" role="img" aria-label="얼굴 위치 맞추기. 끌거나 화살표 키로 움직입니다."></svg>
-  <input id="facePick" type="file" accept="image/*"><label for="facePick" id="facePickLabel">사진 고르기</label>
+  <input id="facePick" type="file" accept="image/*"><label for="facePick" id="facePickLabel">사진 찍거나 고르기</label>
+  <div id="styleRow" class="seg" role="group" aria-label="사진 모습" hidden>
+    <button id="style-photo" data-style="photo">원래 사진</button>
+    <button id="style-toon" data-style="toon">애니메이션 효과</button>
+  </div>
   <label id="zoomRow" for="faceZoom" hidden>크기<input id="faceZoom" type="range" min="1" max="5" step="0.02" value="1"></label>
+  <label id="nameRow" for="faceName" hidden>이름<input id="faceName" type="text" maxlength="10" autocomplete="off" placeholder="별명도 좋아요"></label>
   <p id="faceNote" aria-live="polite"></p>
-  <p>사진은 이 화면에서만 쓰여요. 저장하거나 다른 곳으로 보내지 않고, 화면을 닫거나 새로 열면 사라져요. 내 사진이나 허락받은 사진만 넣어 주세요.</p>
+  <p>사진과 이름은 이 화면에서만 쓰여요. 저장하거나 다른 곳으로 보내지 않고, 화면을 닫거나 새로 열면 사라져요. 내 사진이나 허락받은 사진만 넣어 주세요.</p>
   <div id="faceButtons"><button id="faceOff" hidden>원래 얼굴로</button><button id="faceCancel">취소</button><button id="faceUse" disabled>넣기</button></div>
 </dialog>
 <!-- 옷에 입체감을 주는 그늘 -->
@@ -325,18 +354,20 @@ const pattern = (id, kind, color, ground, scale = 1, lean = 0, from = 200) => {
 let pen = '';   // 지금 그리는 옷에 넣을 선 무늬
 let fabric = '';   // 지금 그리는 옷의 재질 (신발과 모자는 비워 둠)
 // 천 조각: 테두리 + 바탕색 + 선이나 무늬 + 재질의 결 + 그늘
+let plain = false;   // 참이면 옷의 윤곽만 한 가지 색으로 그림 (실루엣 비교용)
 const cloth = (d, c) => {
+  if (plain) return `<path d="${d}" fill="#6A55B5" stroke="#6A55B5" stroke-width="2"/>`;
   const {puff, clear} = FABRICS[fabric] || {puff:0, clear:1};
   const layer = (paint, more = '') => `<path d="${d}" fill="${paint}" ${puff ? `stroke="${paint}" stroke-width="${puff * 2}" stroke-linejoin="round"` : ''} ${more}/>`;
   const rim = `<path d="${d}" fill="none" stroke="${edge(c)}" stroke-width="${3 + puff * 2}" stroke-linejoin="round"/>`;
   return (puff ? rim : '') + layer(c, `fill-opacity="${clear}"`) + (pen && layer(`url(#${pen})`, `opacity="${clear < 1 ? .8 : 1}"`))
     + (fabric && layer(`url(#fab-${fabric})`)) + (puff ? '' : rim) + layer('url(#shade)', `opacity="${clear}"`);
 };
-const flat = (d, c, line = edge(c)) => `<path d="${d}" fill="${c}" stroke="${line}" stroke-width="2.5" stroke-linejoin="round"/>`;
+const flat = (d, c, line = edge(c)) => plain ? '' : `<path d="${d}" fill="${c}" stroke="${line}" stroke-width="2.5" stroke-linejoin="round"/>`;
 // 주름, 바느질 선
-const line = (d, c, more = '') => `<path d="${d}" fill="none" stroke="${edge(c, .28)}" stroke-width="2.5" stroke-linecap="round" ${more}/>`;
+const line = (d, c, more = '') => plain ? '' : `<path d="${d}" fill="none" stroke="${edge(c, .28)}" stroke-width="2.5" stroke-linecap="round" ${more}/>`;
 const DASH = 'stroke-dasharray="5 5"';
-const button = (x, y, c, r = 3.4) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${edge(c, .55)}"/>`;
+const button = (x, y, c, r = 3.4) => plain ? '' : `<circle cx="${x}" cy="${y}" r="${r}" fill="${edge(c, .55)}"/>`;
 
 /* ===== 3. 옷 그림 =====
    torso: 몸통(두 번째 값이 참이면 하의 속에 넣어 입은 모양), arms: 팔 위에 오는 소매 */
@@ -403,6 +434,13 @@ const ITEMS = {
       + both(line('M168 300 L143 548 M188 330 L179 554', c)) + line('M106 534 Q200 562 294 534', c, DASH)
       + both(flat('M163 187 Q176 212 200 217 L193 240 Q160 232 152 196Z', '#fffdf8', edge(c))),
     arms:c => both(cloth(SHORT, c))},
+  dressH:{slot:'dress', name:'H라인 원피스', view:'84 176 232 404', color:'청록',
+    // 어깨, 허리, 밑단의 너비가 비슷한 곧은 모양
+    torso:c => cloth('M162 190 Q200 212 238 190 L257 199 Q262 224 257 250 L258 548 Q200 562 142 548 L143 250 Q138 224 143 199Z', c)
+      + line('M160 195 Q200 220 240 195', c) + line('M147 534 Q200 547 253 534', c, DASH) + line('M200 214 V300', c)
+      + [236,262,288].map(y => button(207, y, c)).join('')
+      + both(cloth('M156 404 H188 V446 Q172 454 156 446Z', c) + line('M156 414 H188', c)),
+    arms:c => both(cloth(SHORT, c) + line('M114 276 Q132 287 153 285', c, DASH))},
   dressX:{slot:'dress', name:'X라인 원피스', view:'66 176 268 404', color:'빨강',
     // 어깨는 부풀리고 허리는 조이고 치마는 넓게 퍼지는 모양
     torso:c => cloth('M160 190 L172 222 Q200 232 228 222 L240 190 L257 199 Q264 230 253 270 L242 330 Q262 372 316 544 Q200 588 84 544 Q138 372 158 330 L147 270 Q136 230 143 199Z', c)
@@ -645,8 +683,9 @@ function mixTo(kind) {
   look.tone[b] = {light:0, vivid:0};
 }
 
-let face = null;   // 넣은 얼굴 사진 {url, w, h, x, y, zoom}. 기기에도 저장하지 않음
+let face = null;   // 넣은 얼굴 사진 {url, w, h, x, y, zoom, name, ...}. 기기에도 저장하지 않음
 let shown = {wear:{}}, shownWho, shownTab;
+const safe = t => t.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);   // 이름에 쓴 기호가 화면을 망가뜨리지 않게
 function drawDoll() {
   const p = PEOPLE[who], l = mix(p.skin, '#7a3b2e', .4), {fit, lift} = fitter(p), w = look.wear;
   const tucked = !!(w.top && w.bottom && look.tuck[w.top]);
@@ -661,7 +700,9 @@ function drawDoll() {
       + arms(p.skin, l) + (face && !w.top && !w.dress ? both(flat(SHORT, INNER, INNERLINE)) : '')
       + (w.outer && !sheer(w.outer) ? '' : put('top', 'arms') + put('dress', 'arms')) +   // 겉옷을 입으면 안쪽 소매는 가려짐
        put('outer', 'torso') + put('outer', 'arms'))
-    + head(p, l, face) + put('hat', 'torso') + '</g></g>';
+    + head(p, l, face) + put('hat', 'torso') + '</g></g>'
+    + (face?.name ? `<text x="200" y="772" text-anchor="middle" font-size="34" font-family="Do Hyeon,sans-serif" fill="${INK}">${safe(face.name)}</text>` : '');
+  $('doll').setAttribute('viewBox', `0 -28 400 ${face?.name ? 814 : 790}`);
   shown = structuredClone(look); shownWho = who;
 }
 const withWord = s => (s.charCodeAt(s.length - 1) - 44032) % 28 ? '과' : '와';   // 받침에 따라 와/과
@@ -732,7 +773,8 @@ function render() {
     document.querySelectorAll('#mixes button').forEach(m => m.disabled = colorInfo(look.color[a]).angle === null);
   }
   const list = ['hat','outer','dress','top','bottom','shoes'].map(s => w[s]).filter(Boolean).map(id => `${colorName(id)} ${fabricOf(id) === madeOf(id) ? '' : FABRICS[fabricOf(id)].name + ' '}${ITEMS[id].name}${kindOf(id) === 'none' ? '' : `(${printName(id)})`}`);
-  $('say').textContent = `${PEOPLE[who].name}의 코디: ${list.join(', ') || '아직 입은 옷이 없어요'}`;
+  $('say').textContent = `${face?.name || PEOPLE[who].name}의 코디: ${list.join(', ') || '아직 입은 옷이 없어요'}`;
+  $('faceOpenText').textContent = face ? '얼굴·이름 바꾸기' : '얼굴 사진 넣기';
   $('hint').hidden = !list.length;
   $('undo').disabled = !past.length;
   $('reset').disabled = JSON.stringify(look) === JSON.stringify(start());
@@ -772,15 +814,81 @@ function drawFace() {
     trying.y = Math.min(112 + dy, Math.max(112 - dy, trying.y));
   }
   $('faceView').innerHTML = `<g fill="${p.hair}">${p.back}</g>${head(p, l, trying)}`;
-  $('zoomRow').hidden = !trying;
+  $('zoomRow').hidden = $('nameRow').hidden = $('styleRow').hidden = !trying;
+  press('#styleRow button', d => trying && (d.style === 'toon') === trying.toon);
   $('faceUse').disabled = !trying;
-  $('facePickLabel').textContent = trying ? '다른 사진 고르기' : '사진 고르기';
+  $('facePickLabel').textContent = trying ? '다른 사진 고르기' : '사진 찍거나 고르기';
 }
 const note = t => $('faceNote').textContent = t;
-const forget = f => { if (f && f.url !== face?.url) URL.revokeObjectURL(f.url) };
+// 더 쓰지 않는 사진을 기억에서 지움
+const forget = f => [f?.photoUrl, f?.toonUrl].forEach(u => { if (u && u !== face?.photoUrl && u !== face?.toonUrl) URL.revokeObjectURL(u) });
+const toUrl = (canvas, type) => new Promise((ok, no) => canvas.toBlob(b => b ? ok(URL.createObjectURL(b)) : no(), type, .92));
+
+/* 애니메이션 효과: 사진을 외부로 보내지 않고 이 기기에서 점 하나하나를 계산함
+   1) 비슷한 색끼리 뭉쳐 붓으로 칠한 듯 매끈하게 2) 명암을 몇 단계로 나눔 3) 윤곽선을 그림 */
+function toonify(src, scale) {
+  const W = Math.max(8, Math.round(src.width * scale)), H = Math.max(8, Math.round(src.height * scale)), n = W * H;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const g = c.getContext('2d', {willReadFrequently:true});
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(src, 0, 0, W, H);
+  const img = g.getImageData(0, 0, W, H), px = img.data, lum = new Float32Array(n);
+  for (let i = 0; i < n; i++) lum[i] = px[i*4] * .3 + px[i*4+1] * .59 + px[i*4+2] * .11;
+  // 누적합: 네모 칸의 평균을 빠르게 구함
+  const S = W + 1, total = get => {
+    const t = new Float64Array(S * (H + 1));
+    for (let y = 0; y < H; y++) for (let x = 0, row = 0; x < W; x++) { row += get(y * W + x); t[(y+1) * S + x + 1] = t[y * S + x + 1] + row }
+    return t;
+  };
+  const box = (t, x0, y0, x1, y1) => t[y1*S+x1] - t[y0*S+x1] - t[y1*S+x0] + t[y0*S+x0];
+  const blur = (a, r) => {
+    const t = total(i => a[i]), o = new Float32Array(n);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const x0 = Math.max(0, x-r), y0 = Math.max(0, y-r), x1 = Math.min(W, x+r+1), y1 = Math.min(H, y+r+1);
+      o[y*W+x] = box(t, x0, y0, x1, y1) / ((x1-x0) * (y1-y0));
+    }
+    return o;
+  };
+  const fine = blur(blur(lum, 2), 1), wide = blur(blur(lum, 5), 4);
+  const R = total(i => px[i*4]), G = total(i => px[i*4+1]), B = total(i => px[i*4+2]), Y = total(i => lum[i]), Y2 = total(i => lum[i] ** 2);
+  const q = 7, STEP = 44, out = new Uint8ClampedArray(n * 4);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let r = 0, gr = 0, b = 0, sum = 0;
+    for (let k = 0; k < 4; k++) {   // 네 방향 중 색이 고른 쪽을 더 많이 반영
+      const x0 = Math.max(0, k & 1 ? x : x - q), x1 = Math.min(W, k & 1 ? x + q + 1 : x + 1), y0 = Math.max(0, k & 2 ? y : y - q), y1 = Math.min(H, k & 2 ? y + q + 1 : y + 1);
+      const m = (x1-x0) * (y1-y0), v = box(Y2, x0, y0, x1, y1) / m - (box(Y, x0, y0, x1, y1) / m) ** 2, w = 1 / (1 + Math.max(0, v)) ** 3 / m;
+      r += box(R, x0, y0, x1, y1) * w; gr += box(G, x0, y0, x1, y1) * w; b += box(B, x0, y0, x1, y1) * w; sum += w * m;
+    }
+    r /= sum; gr /= sum; b /= sum;
+    const l = Math.max(1, r * .3 + gr * .59 + b * .11), f = l / STEP, soft = Math.min(1, Math.max(0, (f - Math.floor(f) - .2) / .6));
+    const step = (Math.floor(f) + soft * soft * (3 - 2 * soft) + .15) * STEP, light = 255 * (Math.min(255, step) / 255) ** .75, k = light / l;
+    const i = y * W + x, ink = Math.min(.88, Math.max(0, (wide[i] - fine[i] - 4) / 11));
+    [r, gr, b].forEach((v, j) => { const w = light + (v * k - light) * 1.25; out[i*4+j] = w + ([58, 34, 44][j] - w) * ink });
+    out[i*4+3] = 255;
+  }
+  img.data.set(out);
+  g.putImageData(img, 0, 0);
+  return c;
+}
+// 얼굴 크기에 맞춰 효과의 세기가 비슷하도록 사진 크기를 정함
+async function applyToon() {
+  const t = trying, k = Math.max(100 / t.w, 116 / t.h) * t.zoom, scale = Math.min(4 * k, 2, Math.sqrt(9e5 / (t.w * t.h)));
+  t.toonZoom = t.zoom;
+  note('애니메이션 효과를 넣고 있어요…');
+  await new Promise(ok => setTimeout(ok, 30));
+  const url = await toUrl(toonify(t.src, scale), 'image/png');
+  if (trying !== t) return URL.revokeObjectURL(url);   // 그사이 창을 닫았거나 다른 사진을 고름
+  const old = t.toonUrl;
+  t.toonUrl = url;
+  forget({toonUrl:old});
+  if (t.toon) { t.url = url; note('애니메이션 효과를 넣었어요. 위치와 크기를 맞추고 이름을 정해 보세요.') }
+  drawFace();
+}
 $('faceOpen').addEventListener('click', () => {
   trying = face && {...face};
   $('faceZoom').value = trying ? trying.zoom : 1;
+  $('faceName').value = face?.name || '';
   $('faceOff').hidden = !face;
   note(trying ? '사진을 끌어서 위치를 맞추세요.' : '얼굴이 정면으로 크게 나온 사진이 좋아요.');
   drawFace();
@@ -800,11 +908,11 @@ $('facePick').addEventListener('change', async e => {
     c.width = Math.max(1, Math.round(img.naturalWidth * k));
     c.height = Math.max(1, Math.round(img.naturalHeight * k));
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    const blob = await new Promise(done => c.toBlob(done, 'image/jpeg', .9));
+    const photoUrl = await toUrl(c, 'image/jpeg');
     forget(trying);
-    trying = {url:URL.createObjectURL(blob), w:c.width, h:c.height, x:200, y:112, zoom:1};
+    trying = {src:c, photoUrl, toonUrl:null, url:photoUrl, toon:false, w:c.width, h:c.height, x:200, y:112, zoom:1};
     $('faceZoom').value = 1;
-    note('사진을 끌어서 위치를 맞추고, 크기를 조절해 보세요.');
+    note('사진을 끌어서 위치를 맞추고, 크기를 조절한 뒤 이름을 정해 보세요.');
     drawFace();
   } catch { note('사진을 열 수 없어요. 다른 사진을 골라 주세요.') }
   URL.revokeObjectURL(source);
@@ -816,6 +924,18 @@ $('faceZoom').addEventListener('input', e => {
   trying.y = 112 + (trying.y - 112) * k;
   trying.zoom = z;
   drawFace();
+});
+// 크기를 많이 바꾸면 효과를 새 크기에 맞춰 다시 계산
+const toonOld = () => !trying.toonUrl || Math.abs(trying.zoom / trying.toonZoom - 1) > .15;
+$('faceZoom').addEventListener('change', () => { if (trying?.toon && toonOld()) applyToon() });
+$('styleRow').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || !trying) return;
+  trying.toon = b.dataset.style === 'toon';
+  trying.url = trying.toon && trying.toonUrl || trying.photoUrl;
+  drawFace();
+  if (trying.toon && toonOld()) applyToon();
+  else note(trying.toon ? '애니메이션 효과를 넣었어요.' : '원래 사진이에요.');
 });
 let grab = null;
 $('faceView').addEventListener('pointerdown', e => { if (trying) { grab = [e.clientX, e.clientY]; e.currentTarget.setPointerCapture(e.pointerId) } });
@@ -836,11 +956,61 @@ $('faceView').addEventListener('keydown', e => {
   trying.y += move[1];
   drawFace();
 });
-const setFace = f => { const old = face; face = f; forget(old); $('faceBox').close(); render() };
-$('faceUse').addEventListener('click', () => setFace(trying));
+const setFace = f => { const old = face; face = f; trying = null; forget(old); $('faceBox').close(); render() };
+$('faceUse').addEventListener('click', () => trying && setFace({...trying, name:$('faceName').value.trim()}));
 $('faceOff').addEventListener('click', () => setFace(null));
 $('faceCancel').addEventListener('click', () => $('faceBox').close());
-$('faceBox').addEventListener('close', () => { forget(trying); trying = null });
+$('faceBox').addEventListener('close', () => { const t = trying; trying = null; forget(t) });
+
+/* ===== 9. 실루엣 비교 =====
+   guide: 윤곽만 볼 때 옷 위에 겹쳐 보여 주는 선 */
+const SHAPES = {
+  dressA:{name:'A라인', head:'귀엽고 편안한 느낌', tip:'어깨는 좁고 밑단으로 갈수록 넓어지는 모양이에요. 허리를 조이지 않아 여유가 있고, 시선이 아래쪽으로 퍼져요.',
+    guide:'M166 200 L108 548 M234 200 L292 548 M136 390 H264'},
+  dressH:{name:'H라인', head:'단정하고 활동적인 느낌', tip:'어깨, 허리, 밑단의 너비가 비슷한 곧은 모양이에요. 허리를 강조하지 않아 시선이 위아래로 곧게 이어져요.',
+    guide:'M152 204 V540 M248 204 V540 M152 372 H248'},
+  dressX:{name:'X라인', head:'우아하고 화려한 느낌', tip:'어깨와 밑단은 넓고 허리는 잘록한 모양이에요. 넓은 곳과 좁은 곳이 대비되어 시선이 허리로 모여요.',
+    guide:'M116 216 L164 336 L96 540 M284 216 L236 336 L304 540'},
+};
+let shape = 'dressA', view = 'real';
+function drawShapes() {
+  const p = PEOPLE[who], l = mix(p.skin, '#7a3b2e', .4), {fit, lift} = fitter(p);
+  // 모양만 비교할 수 있게 세 옷을 같은 색, 같은 재질로 그림
+  const worn = look.wear.dress, c = worn ? hex(worn) : code('보라');
+  $('shapes').innerHTML = Object.entries(SHAPES).map(([id, v]) => {
+    const shoes = ITEMS.loafers.torso(code('갈색')), skin = body(p.skin, l), limbs = arms(p.skin, l);
+    plain = view === 'plain';
+    const torso = ITEMS[id].torso(c), sleeves = ITEMS[id].arms(c);
+    plain = false;
+    const fade = view === 'plain' ? 'opacity=".4"' : '';
+    const art = `<g ${fade}>${fit(skin + shoes)}</g>` + fit(torso) + `<g ${fade}>${fit(limbs)}</g>` + fit(sleeves) + `<g ${fade}>${head(p, l, face)}</g>`
+      + (view === 'plain' ? fit(`<path d="${v.guide}" fill="none" stroke="#2E2640" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><path d="${v.guide}" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`) : '');
+    return `<button id="shape-${id}" data-shape="${id}" aria-pressed="${id === shape}"><svg viewBox="50 -28 300 770" aria-hidden="true"><g transform="translate(0 ${lift.toFixed(1)})"><g fill="${p.hair}" ${fade}>${p.back}</g>${art}</g></svg>${v.name}</button>`;
+  }).join('');
+  press('#shapeBox [data-view]', d => d.view === view);
+  write('shapeTip', [`${SHAPES[shape].name}: ${SHAPES[shape].head}`, SHAPES[shape].tip]);
+  $('shapeWear').textContent = `${SHAPES[shape].name} 입어 보기`;
+}
+$('shapeOpen').addEventListener('click', () => {
+  if (look.wear.dress) shape = look.wear.dress;
+  drawShapes();
+  $('shapeBox').showModal();
+});
+$('shapeBox').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.id === 'shapeClose') return $('shapeBox').close();
+  if (b.id === 'shapeWear') {
+    $('shapeBox').close();
+    tab = 'dress';
+    return change(() => { if (look.wear.dress !== shape) wear(shape) });
+  }
+  if (b.dataset.shape) shape = b.dataset.shape;
+  if (b.dataset.view) view = b.dataset.view;
+  const id = b.id;
+  drawShapes();
+  $(id).focus({preventScroll:true});
+});
 
 render();
 }
