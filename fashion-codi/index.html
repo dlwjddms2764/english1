@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>코디 연구소 시험판</title>
+<meta name="claude:search" content="중학생 의생활 수업용 옷 입히기 웹앱의 시험판. 그림 캐릭터에게 상의, 하의, 원피스, 신발을 눌러서 입히고 색을 바꾼다. 분홍과 노랑의 파스텔톤 화면이며 종이 인형 옷 입히기 놀이와 비슷하다.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap">
+<style>
+/* ===== 화면 색: 분위기를 바꾸고 싶으면 이 색들만 고치면 됩니다 ===== */
+:root{--wall:#ffd3cf;--mirror:#fff1ec;--floor:#ffe7a3;--panel:#fffdfb;--ink:#4a2340;--soft:#f9e6e4;--accent:#b8336a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:var(--panel);color:var(--ink);font:16px/1.5 "Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow:hidden}
+h1,h2,button{font-family:Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:400}
+main{height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#stage{position:relative;background:linear-gradient(var(--wall) 82%,var(--floor) 82%);overflow:hidden}
+#stage svg{position:absolute;inset:0;width:100%;height:100%}
+h1{position:absolute;z-index:1;margin:0;left:20px;top:16px;font-size:clamp(22px,3vw,34px);line-height:1.1}
+h1 small{display:block;font:15px/1.4 "Gowun Dodum",sans-serif;margin-top:4px}
+#panel{overflow-y:auto;padding:20px clamp(16px,3vw,36px) 28px}
+h2{font-size:20px;margin:22px 0 10px}
+button{font-size:17px;color:var(--ink);border:0;cursor:pointer;min-height:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--soft);padding:5px;border-radius:16px}
+#tabs button{background:none;border-radius:12px;padding:0}
+#tabs [aria-pressed=true]{background:var(--ink);color:#fff}
+#items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+#items button{background:var(--soft);border-radius:20px;padding:10px 6px;box-shadow:inset 0 0 0 0 var(--accent)}
+#items [aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--accent);background:var(--floor)}
+#items svg{display:block;width:100%;height:clamp(90px,19vh,170px);margin-bottom:4px}
+#colors{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 6px}
+#colors button{background:none;padding:4px 0;font:14px/1.3 "Gowun Dodum",sans-serif;border-radius:14px}
+#colors i{display:block;width:40px;height:40px;border-radius:50%;margin:0 auto 4px;border:2px solid #4a234033}
+#colors [aria-pressed=true] i{outline:4px solid var(--accent);outline-offset:2px}
+#colors [aria-pressed=true]{font-weight:700}
+#say{margin:18px 0 12px}
+#tools{display:flex;gap:10px}
+#tools button{flex:1;background:var(--floor);border-radius:14px;padding:0 12px}
+#tools button:disabled{opacity:.45;cursor:default}
+/* 세로로 긴 스마트폰 화면: 캐릭터를 위, 옷장을 아래에 */
+@media(max-width:640px) and (orientation:portrait){
+  main{grid-template-columns:minmax(0,1fr);grid-template-rows:47% minmax(0,1fr)}
+  #panel{padding-top:12px}
+  h1{left:16px;top:12px;max-width:34%}
+  h1 small{font-size:14px}
+  h2{margin:14px 0 8px}
+  #items svg{height:84px}
+}
+</style>
+</head>
+<body>
+<main>
+  <section id="stage" aria-label="캐릭터">
+    <h1>코디 연구소<small>1단계 시험판</small></h1>
+    <svg id="doll" viewBox="0 0 400 780" role="img" aria-labelledby="say"></svg>
+  </section>
+  <section id="panel" aria-label="옷장">
+    <div id="tabs" role="group" aria-label="옷 종류"></div>
+    <div id="items" role="group" aria-label="옷 고르기"></div>
+    <h2 id="colorTitle">색</h2>
+    <div id="colors" role="group" aria-labelledby="colorTitle"></div>
+    <p id="say" aria-live="polite"></p>
+    <div id="tools">
+      <button id="undo">되돌리기</button>
+      <button id="clear">모두 벗기</button>
+    </div>
+  </section>
+</main>
+<!-- 옷에 입체감을 주는 그늘 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="shade"><stop offset=".45" stop-color="#3a2140" stop-opacity="0"/><stop offset="1" stop-color="#3a2140" stop-opacity=".2"/></linearGradient>
+</defs></svg>
+
+<script>
+{
+/* ===== 1. 색 목록: 이름과 색을 바꾸거나 더할 수 있습니다 ===== */
+const COLORS = [
+  ['흰색','#ffffff'],['검정','#3b3740'],['회색','#a9a8b3'],['남색','#34477f'],['하늘색','#9fd0f0'],
+  ['빨강','#e0525a'],['분홍','#f7a8bf'],['노랑','#fbd65b'],['초록','#5fa777'],['갈색','#96694c'],
+];
+const INK = '#3a2140';
+
+/* ===== 2. 그림 도우미 ===== */
+// 색을 조금 어둡게(테두리, 주름용)
+const dark = (hex, k = .3) => '#' + [1,3,5].map(i => {
+  const a = parseInt(hex.slice(i, i+2), 16), b = parseInt(INK.slice(i, i+2), 16);
+  return Math.round(a + (b - a) * k).toString(16).padStart(2, '0');
+}).join('');
+// 왼쪽 그림을 그리면 오른쪽에도 뒤집어 그림
+const both = s => s + `<g transform="translate(400 0) scale(-1 1)">${s}</g>`;
+// 천 조각: 바탕색 + 테두리 + 그늘
+const cloth = (d, c) => `<path d="${d}" fill="${c}" stroke="${dark(c)}" stroke-width="3" stroke-linejoin="round"/><path d="${d}" fill="url(#shade)"/>`;
+// 주름, 바느질 선
+const line = (d, c, more = '') => `<path d="${d}" fill="none" stroke="${dark(c, .25)}" stroke-width="2.5" stroke-linecap="round" ${more}/>`;
+
+/* ===== 3. 옷 그림: torso는 몸통, arms는 팔 위에 오는 소매 ===== */
+const SHORT = 'M143 199 Q122 212 110 286 Q130 298 153 296 Q158 256 163 226';
+const LONG  = 'M143 199 Q121 214 110 300 Q101 360 94 398 Q110 408 129 404 Q143 350 153 290 L163 226';
+const ITEMS = {
+  tee:{slot:'top', name:'티셔츠', view:'92 178 216 236', color:'하늘색',
+    torso:c => cloth('M166 190 Q200 226 234 190 L257 199 Q264 230 256 270 L257 402 Q200 414 143 402 L144 270 Q136 230 143 199Z', c)
+      + line('M163 194 Q200 236 237 194', c) + line('M156 392 Q200 402 244 392', c, 'stroke-dasharray="5 5"') + line('M240 330 Q232 350 244 368', c),
+    arms:c => both(cloth(SHORT, c) + line('M114 276 Q132 287 153 285', c, 'stroke-dasharray="5 5"'))},
+  shirt:{slot:'top', name:'셔츠', tucked:true, view:'76 172 248 254', color:'흰색',
+    torso:c => cloth('M168 188 L200 222 L232 188 L257 199 Q264 230 256 270 L257 412 Q228 424 200 408 Q172 424 143 412 L144 270 Q136 230 143 199Z', c)
+      + line('M193 220 V406 M207 220 V406', c)
+      + [246,280,314,348,382].map(y => `<circle cx="200" cy="${y}" r="3.2" fill="${dark(c,.5)}"/>`).join('')
+      + cloth('M218 262 H242 V290 L230 298 L218 290Z', c)
+      + both(cloth('M168 180 L200 219 L176 240 L159 196Z', c)),
+    arms:c => both(cloth(LONG, c) + line('M97 380 Q114 390 133 386', c))},
+  jeans:{slot:'bottom', name:'청바지', view:'100 326 200 366', color:'남색',
+    torso:c => cloth('M155 334 H245 Q264 376 259 430 L250 682 Q228 690 205 682 L202 448 H198 L195 682 Q172 690 150 682 L141 430 Q136 376 155 334Z', c)
+      + line('M151 352 Q200 360 249 352 M200 356 V446 M206 358 Q214 392 202 408', c)
+      + both(line('M146 380 Q168 384 174 358', c) + line('M149 440 L157 664', c, 'stroke-dasharray="6 6"')
+        + `<path d="M150 662 Q172 670 195.5 662 L195 682 Q172 690 150 682Z" fill="#fff" fill-opacity=".35"/>` + line('M150 662 Q172 670 195 662', c))
+      + `<circle cx="200" cy="346" r="4" fill="#f3cf7a" stroke="${dark(c,.5)}"/>`},
+  skirt:{slot:'bottom', name:'치마', view:'92 322 216 246', color:'분홍',
+    torso:c => cloth('M156 334 H244 L290 538 Q200 566 110 538Z', c)
+      + line('M154 352 Q200 360 246 352', c) + both(line('M186 358 L176 550 M168 356 L140 545', c)) + line('M200 358 V552', c)},
+  dress:{slot:'dress', name:'A라인 원피스', view:'74 176 252 414', color:'노랑',
+    torso:c => cloth('M166 190 Q200 224 234 190 L257 199 Q264 230 253 270 L244 330 L300 556 Q200 586 100 556 L156 330 L147 270 Q136 230 143 199Z', c)
+      + both(line('M180 348 L158 566 M166 348 L128 540', c)) + line('M200 350 V568', c)
+      + `<path d="M156 326 Q200 336 244 326 L248 344 Q200 354 152 344Z" fill="${dark(c,.35)}"/>`
+      + both(`<path d="M163 187 Q176 212 200 217 L193 240 Q160 232 152 196Z" fill="#fffdf8" stroke="${dark(c)}" stroke-width="2.5" stroke-linejoin="round"/>`),
+    arms:c => both(cloth(SHORT, c))},
+  sneakers:{slot:'shoes', name:'운동화', view:'132 664 136 72', color:'흰색',
+    torso:c => both(cloth('M160 676 H190 Q188 700 195 716 H144 Q146 700 160 676Z', c)
+      + `<path d="M142 713 H197 V722 Q170 729 142 722Z" fill="#fff" stroke="${dark(c)}" stroke-width="2.5"/>`
+      + line('M165 686 L184 692 M184 686 L163 692 M161 700 L185 706 M186 700 L159 706', c, 'stroke-width="3"'))},
+  loafers:{slot:'shoes', name:'구두', view:'132 664 136 72', color:'갈색',
+    torso:c => both(cloth('M158 694 Q174 706 189 694 Q196 706 195 720 Q170 728 143 720 Q145 706 158 694Z', c)
+      + line('M151 708 Q172 700 193 708', c, 'stroke-width="4"')
+      + `<path d="M143 719 Q170 728 195 719 V724 Q170 732 143 724Z" fill="${dark(c,.65)}"/>`)},
+};
+const TABS = [['top','상의'],['bottom','하의'],['dress','원피스'],['shoes','신발']];
+
+/* ===== 4. 캐릭터 그림 ===== */
+const SKIN = '#f8cfb0', LINE = '#c98f74', HAIR = '#5a3a3a', INNER = '#e9e4ea';
+const back = `
+  <rect x="62" y="22" width="276" height="668" rx="138" fill="var(--mirror)"/>
+  <ellipse cx="200" cy="722" rx="118" ry="15" fill="${INK}" opacity=".14"/>
+  <path d="M146 116 Q142 44 200 42 Q258 44 254 116 Q258 158 242 172 H158 Q142 158 146 116Z" fill="${HAIR}"/>`;
+const body = `
+  ${both(`<path d="M147 396 Q150 500 160 560 Q160 640 167 690 L150 716 Q170 726 190 716 L185 690 Q194 600 192 560 L199 424 V390Z" fill="${SKIN}" stroke="${LINE}" stroke-width="2.5" stroke-linejoin="round"/>`)}
+  <path d="M184 150 H216 V186 L257 201 Q258 250 243 330 L253 400 H147 L157 330 Q142 250 143 201 L184 186Z" fill="${SKIN}" stroke="${LINE}" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M185 160 H215 V172 Q200 184 185 172Z" fill="${LINE}" opacity=".45"/>
+  <path d="M164 193 Q200 262 236 193 L246 197 L247 270 L243 330 L254 400 L250 474 H203 L200 430 L197 474 H150 L146 400 L157 330 L153 270 L154 197Z" fill="${INNER}" stroke="#c2b8c6" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M152 352 Q200 360 248 352" fill="none" stroke="#c2b8c6" stroke-width="2.5"/>`;
+const arms = both(`<path d="M143 201 Q128 214 119 300 Q110 360 104 396 Q94 420 101 434 Q110 442 118 430 Q124 416 121 400 Q135 350 143 296 L157 232" fill="${SKIN}" stroke="${LINE}" stroke-width="2.5" stroke-linejoin="round"/>`);
+const head = `
+  ${both(`<circle cx="151" cy="120" r="9" fill="${SKIN}" stroke="${LINE}" stroke-width="2.5"/>`)}
+  <path d="M152 104 Q152 58 200 58 Q248 58 248 104 Q248 142 224 160 Q200 174 176 160 Q152 142 152 104Z" fill="${SKIN}" stroke="${LINE}" stroke-width="2.5"/>
+  ${both(`<ellipse cx="181" cy="118" rx="4.6" ry="6.2" fill="${INK}"/><circle cx="182.5" cy="115.5" r="1.6" fill="#fff"/><path d="M172 103 Q181 98 189 102" fill="none" stroke="${HAIR}" stroke-width="3" stroke-linecap="round"/><ellipse cx="170" cy="134" rx="8" ry="5" fill="#f59a93" opacity=".55"/>`)}
+  <path d="M199 126 Q196 132 201 133" fill="none" stroke="${LINE}" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M190 144 Q200 153 210 144" fill="none" stroke="#a8474f" stroke-width="3" stroke-linecap="round"/>
+  <path d="M147 118 Q140 46 200 42 Q260 46 253 118 Q246 104 242 88 Q222 88 206 72 Q188 94 158 92 Q154 106 147 118Z" fill="${HAIR}"/>
+  <path d="M170 66 Q184 54 204 55" fill="none" stroke="#a87b72" stroke-width="5" stroke-linecap="round" opacity=".6"/>`;
+
+/* ===== 5. 상태: 지금 무엇을 입고 있는지 ===== */
+const KEY = 'codi-lab-1';
+const START = {tab:'top', wear:{top:'tee', bottom:'jeans', dress:null, shoes:'sneakers'},
+  color:Object.fromEntries(Object.entries(ITEMS).map(([id, it]) => [id, it.color]))};
+let state = structuredClone(START), past = [];
+try { state = JSON.parse(sessionStorage.getItem(KEY)) || state } catch {}
+
+const $ = id => document.getElementById(id);
+const hex = id => COLORS.find(c => c[0] === state.color[id])[1];
+const draw = (id, part) => id && ITEMS[id][part] ? ITEMS[id][part](hex(id)) : '';
+
+function change(fn) {
+  past.push(JSON.stringify(state));
+  fn();
+  render();
+}
+function wear(id) {
+  const {slot} = ITEMS[id], w = state.wear;
+  if (w[slot] === id) { w[slot] = null; return }   // 입은 옷을 다시 누르면 벗기
+  w[slot] = id;
+  if (slot === 'dress') w.top = w.bottom = null;    // 원피스를 입으면 상·하의 벗기
+  if (slot === 'top' || slot === 'bottom') w.dress = null;
+}
+
+/* ===== 6. 화면 그리기 ===== */
+function render() {
+  const w = state.wear, tucked = w.top && ITEMS[w.top].tucked, on = w[state.tab];
+  $('doll').innerHTML = back + body + draw(w.shoes, 'torso')
+    + (tucked ? draw(w.top, 'torso') + draw(w.bottom, 'torso') : draw(w.bottom, 'torso') + draw(w.top, 'torso'))
+    + draw(w.dress, 'torso') + arms + draw(w.top, 'arms') + draw(w.dress, 'arms') + head;
+  $('tabs').innerHTML = TABS.map(([k, n]) => `<button id="tab-${k}" data-tab="${k}" aria-pressed="${k === state.tab}">${n}</button>`).join('');
+  $('items').innerHTML = Object.entries(ITEMS).filter(([, it]) => it.slot === state.tab).map(([id, it]) =>
+    `<button id="item-${id}" data-item="${id}" aria-pressed="${on === id}"><svg viewBox="${it.view}" aria-hidden="true">${draw(id, 'torso')}${draw(id, 'arms')}</svg>${it.name}</button>`).join('');
+  $('colorTitle').textContent = on ? `${ITEMS[on].name} 색` : '색: 옷을 먼저 골라 주세요';
+  $('colors').hidden = !on;
+  $('colors').innerHTML = COLORS.map(([n, h], i) => `<button id="color-${i}" data-color="${n}" aria-pressed="${!!on && state.color[on] === n}"><i style="background:${h}"></i>${n}</button>`).join('');
+  const list = ['dress','top','bottom','shoes'].map(s => w[s]).filter(Boolean).map(id => `${state.color[id]} ${ITEMS[id].name}`);
+  $('say').textContent = list.length ? `지금 코디: ${list.join(', ')}` : '지금 코디: 아직 입은 옷이 없어요';
+  $('undo').disabled = !past.length;
+  $('clear').disabled = !list.length;
+  try { sessionStorage.setItem(KEY, JSON.stringify(state)) } catch {}
+}
+
+/* ===== 7. 누르기 ===== */
+$('panel').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || b.disabled) return;
+  const {tab, item, color} = b.dataset, on = state.wear[state.tab];
+  if (tab) { state.tab = tab; render() }
+  else if (item) change(() => wear(item));
+  else if (color) { if (state.color[on] !== color) change(() => state.color[on] = color) }
+  else if (b.id === 'clear') change(() => state.wear = {top:null, bottom:null, dress:null, shoes:null});
+  else if (b.id === 'undo') { const tabNow = state.tab; state = JSON.parse(past.pop()); state.tab = tabNow; render() }
+  $(b.id)?.focus({preventScroll:true});
+});
+render();
+}
+</script>
+</body>
+</html>
