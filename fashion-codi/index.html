@@ -106,17 +106,44 @@ dialog p{margin:12px 0;font-size:15px;word-break:keep-all}
 #faceName:focus-visible{outline:3px solid var(--main);outline-offset:2px}
 #cutRow{margin-top:12px}
 #cutRow[hidden]{display:none}
-@media(max-width:480px){#styleRow{grid-template-columns:1fr 1fr}}
 #faceZoom{height:44px;accent-color:var(--main)}
-#faceButtons,#shapeButtons{display:flex;gap:10px;position:sticky;bottom:-22px;margin:6px -8px -22px;padding:10px 8px 20px;background:linear-gradient(#fbf8ff00,var(--bg) 25%)}
+#faceButtons,#shapeButtons,#askButtons{display:flex;gap:10px;position:sticky;bottom:-22px;margin:6px -8px -22px;padding:10px 8px 20px;background:linear-gradient(#fbf8ff00,var(--bg) 25%)}
 #faceUse{background:var(--main);color:#fff;box-shadow:var(--clay-color)}
 #shapeBox{width:min(820px,calc(100vw - 24px))}
 #shapes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2vw,16px)}
 #shapes button{padding:10px 4px 12px;border-radius:28px;font-size:clamp(18px,3vw,23px)}
 #shapes [aria-pressed=true]{background:var(--point);box-shadow:var(--clay-color)}
 #shapes svg{display:block;width:100%;aspect-ratio:300/770;height:auto;max-height:min(44vh,400px);margin-bottom:6px}
-#faceButtons button,#shapeButtons button{flex:1;min-height:50px;border-radius:24px;padding:0 6px}
+#faceButtons button,#shapeButtons button,#askButtons button{flex:1;min-height:50px;border-radius:24px;padding:0 6px}
 #shapeWear{background:var(--main);color:#fff;box-shadow:var(--clay-color)}
+/* 메뉴, T.P.O. 배우기, 코디 미션 */
+#scene{position:absolute;inset:0;width:100%;height:100%}
+#scene[hidden]{display:none}
+#modes{margin:0 0 16px}
+#modes button{padding:0 4px;word-break:keep-all;line-height:1.1}
+main:not([data-mode=closet]) #doll [data-off]{cursor:default}
+#job{margin:0 0 16px;padding:14px 16px 16px;border-radius:28px;background:var(--point);box-shadow:var(--clay-color);word-break:keep-all}
+#job b{display:block;font:400 21px/1.25 var(--title)}
+#job p{margin:4px 0 12px;font-size:15px}
+#job div{display:flex;gap:10px}
+#job button{flex:1;border-radius:22px;padding:0 6px}
+#jobThink,#askDone{background:var(--main);color:#fff;box-shadow:var(--clay-color)}
+#tpo,#missions{padding-bottom:24px}
+#tpo h2:first-child,#missions h2:first-child{margin-top:4px}
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#cards button{border-radius:28px;padding:12px 4px 14px;font-size:20px;line-height:1.15;animation:rise .45s cubic-bezier(.3,1.4,.5,1) backwards}
+#cards b{display:block;font:400 44px/1 var(--title);color:var(--main)}
+#cards small{display:block;font:14px/1.3 "Nanum Gothic",sans-serif}
+#cards [aria-pressed=true],#examples [aria-pressed=true],.jobs [aria-pressed=true]{background:var(--point);box-shadow:var(--clay-color)}
+#cards [aria-pressed=true] b{color:var(--ink)}
+#examples{display:flex;flex-wrap:wrap;gap:10px}
+#examples button{border-radius:22px;padding:0 18px}
+.jobs{display:grid;gap:12px}
+.jobs button{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:60px;padding:8px 16px 10px 12px;border-radius:26px;font-size:19px;line-height:1.2;text-align:left;word-break:keep-all}
+.jobs i{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--sub);font-style:normal;box-shadow:var(--clay-color)}
+.jobs em{font:14px/1.2 "Nanum Gothic",sans-serif}
+#asks{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+#asks li{padding:14px 18px;border-radius:24px;background:#eee4f5;box-shadow:var(--clay-in);word-break:keep-all}
 #say{margin:18px 0 14px;word-break:keep-all}
 #tools{display:flex;gap:14px;position:sticky;bottom:0;z-index:1;margin:0 -8px;padding:10px 8px 16px;background:linear-gradient(#fbf8ff00,var(--bg) 30%)}
 #tools button{flex:1;border-radius:24px;min-height:50px}
@@ -164,6 +191,7 @@ dialog p{margin:12px 0;font-size:15px;word-break:keep-all}
 <main>
   <section id="stage" aria-label="캐릭터">
     <h1>코디 연구소</h1>
+    <svg id="scene" viewBox="0 0 800 800" preserveAspectRatio="xMidYMax slice" role="img" hidden></svg>
     <svg id="doll" viewBox="0 -28 400 790" preserveAspectRatio="xMidYMax meet" role="img" aria-labelledby="say"></svg>
     <div id="side">
     <button id="shapeOpen"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M7.5 4 L13 24 H2Z" fill="#6A55B5"/><path d="M15 4 H26 L22.5 13 L26 24 H15 L18.5 13Z" fill="#FFAFCC"/></svg>실루엣 비교</button>
@@ -171,7 +199,31 @@ dialog p{margin:12px 0;font-size:15px;word-break:keep-all}
     </div>
     <div id="people" role="group" aria-label="캐릭터 고르기"></div>
   </section>
-  <section id="panel" aria-label="옷장">
+  <section id="panel" aria-label="활동">
+    <div id="modes" class="seg" role="group" aria-label="메뉴">
+      <button id="mode-closet" data-mode="closet">옷장</button>
+      <button id="mode-tpo" data-mode="tpo">T.P.O. 배우기</button>
+      <button id="mode-mission" data-mode="mission">코디 미션</button>
+    </div>
+    <div id="tpo" hidden>
+      <h2>T.P.O.는 옷차림을 정하는 세 가지 질문이에요</h2>
+      <div id="cards" role="group" aria-label="개념 카드"></div>
+      <p id="cardTip" class="tip" aria-live="polite"></p>
+      <h2>예를 살펴볼까요?</h2>
+      <div id="examples" role="group" aria-label="예시 고르기"></div>
+      <p id="exampleTip" class="tip" aria-live="polite"></p>
+    </div>
+    <div id="missions" hidden>
+      <h2>디자인 요소 미션</h2>
+      <div class="jobs" role="group" aria-label="디자인 요소 미션"></div>
+      <h2>T.P.O. 미션</h2>
+      <div class="jobs" role="group" aria-label="T.P.O. 미션"></div>
+    </div>
+    <div id="closet">
+    <div id="job" hidden>
+      <b id="jobTitle"></b><p id="jobText"></p>
+      <div><button id="jobStop">그만하기</button><button id="jobThink">생각해 보기</button></div>
+    </div>
     <div id="tabs" role="group" aria-label="옷 종류"></div>
     <div id="items" role="group" aria-label="옷 고르기"></div>
     <p id="hint">캐릭터가 입은 옷을 직접 눌러도 벗겨져요. 잘못 눌렀으면 되돌리기를 누르세요.</p>
@@ -220,8 +272,15 @@ dialog p{margin:12px 0;font-size:15px;word-break:keep-all}
       <button id="undo">되돌리기</button>
       <button id="reset">초기화</button>
     </div>
+    </div>
   </section>
 </main>
+<dialog id="askBox" aria-labelledby="askTitle">
+  <h2 id="askTitle">함께 생각해 봐요</h2>
+  <ul id="asks"></ul>
+  <p>정답은 하나가 아니에요. 질문에 답해 보고 코디를 고치거나 미션을 마쳐 보세요.</p>
+  <div id="askButtons"><button id="askFix">코디 고치기</button><button id="askDone">미션 마치기</button></div>
+</dialog>
 <dialog id="shapeBox" aria-labelledby="shapeTitle">
   <h2 id="shapeTitle">실루엣 비교</h2>
   <div id="shapes" role="group" aria-label="실루엣 고르기"></div>
@@ -580,8 +639,9 @@ const start = () => ({
   fabric:Object.fromEntries(Object.entries(ITEMS).filter(([, it]) => LINED.includes(it.slot)).map(([id]) => [id, madeOf(id)])),
   tone:Object.fromEntries(Object.keys(ITEMS).map(id => [id, {light:0, vivid:0}])),
 });
+let mode = 'closet', card = 'T', example = -1, mission = null, done = [];   // 보고 있는 메뉴, 고른 카드와 예시, 하는 미션, 해 본 미션
 let look = start(), who = 'gaon', tab = 'top', past = [], paint = 'cloth', group = 'line', groupFor = '';
-try { const s = JSON.parse(sessionStorage.getItem(KEY)); if (s) { ({who, tab} = s); look = {...start(), ...s.look} } } catch {}
+try { const s = JSON.parse(sessionStorage.getItem(KEY)); if (s) { ({who, tab, mode = 'closet', mission = null, done = []} = s); look = {...start(), ...s.look} } } catch {}
 
 const $ = id => document.getElementById(id);
 const colorInfo = name => { const [n, code, angle, warm] = COLORS.find(c => c[0] === name); return {code, angle, warm} };
@@ -633,6 +693,225 @@ function wear(id) {
   if (slot === 'top' || slot === 'bottom') w.dress = null;
 }
 
+/* ===== T.P.O. 배우기: 카드와 예시의 문장을 고칠 수 있습니다 =====
+   more: [이름, 설명, 배경(있을 때만)] */
+const TPO = {
+  T:{name:'시간', en:'Time', ask:'언제 입나요?', tip:'계절과 날씨, 낮과 밤에 따라 알맞은 재질과 색, 겹쳐 입는 정도가 달라져요.', more:[
+    ['봄·가을','아침저녁과 한낮의 기온 차이가 커요. 쉽게 입고 벗을 수 있는 겉옷을 겹쳐 입으면 편해요.'],
+    ['여름','바람이 잘 통하는 얇은 옷이 시원해요. 밝은색은 햇빛을 덜 흡수하고, 모자는 햇빛을 가려 줘요.'],
+    ['겨울','니트와 모직처럼 공기를 품는 재질이 따뜻해요. 두꺼운 옷 하나보다 여러 겹이 더 따뜻할 수 있어요.'],
+    ['비 오는 날','바짓단이 길면 젖기 쉬워요. 흐린 날에는 밝은색 옷이 눈에 잘 띄어 안전해요.'],
+    ['밤','어두운 옷은 잘 보이지 않아요. 밤길을 걸을 때는 밝은색이나 빛을 반사하는 소재가 안전해요.']]},
+  P:{name:'장소', en:'Place', ask:'어디에서 입나요?', tip:'장소마다 분위기와 지켜야 할 예절, 필요한 기능이 달라요.', more:[
+    ['학교','오래 앉아 있고 많이 움직이는 곳이에요. 단정하면서 활동하기 편한 옷이 좋아요.'],
+    ['공연장','여러 사람이 함께 보는 곳이에요. 뒷사람의 시야를 가리는 모자나 바스락거리는 옷은 어떨지 생각해 보세요.','talk'],
+    ['산','길이 고르지 않고 날씨가 빨리 변해요. 미끄럽지 않은 신발과 땀이 잘 마르는 옷, 겹쳐 입을 겉옷이 필요해요.'],
+    ['바닷가','햇빛이 강하고 바람이 불어요. 통풍이 잘되는 옷과 햇빛을 가리는 모자가 도움이 돼요.','trip'],
+    ['결혼식장','두 사람을 축하하는 곳이에요. 단정하게 입고, 신부의 흰옷과 겹치지 않는 색을 고르는 것이 예의예요.','wedding'],
+    ['장례식장','돌아가신 분을 추모하고 가족을 위로하는 곳이에요. 어둡고 차분한 색의 단정한 옷을 입어요. 교복을 입어도 괜찮아요.','funeral']]},
+  O:{name:'상황', en:'Occasion', ask:'무슨 일로 입나요?', tip:'같은 장소라도 무엇을 하러 가는지에 따라 옷차림이 달라져요. 옷은 상대방에게 내 마음을 전하기도 해요.', more:[
+    ['축하','밝고 단정한 옷으로 기쁜 마음을 나타내요. 주인공이 돋보이도록 배려하는 것도 중요해요.','wedding'],
+    ['애도','어둡고 차분한 색으로 슬픔을 함께 나눠요. 화려한 무늬나 장식은 피해요.','funeral'],
+    ['운동','몸을 크게 움직이고 땀을 흘려요. 잘 늘어나고 땀을 잘 흡수하는 옷과 발에 맞는 운동화가 필요해요.','field'],
+    ['발표','듣는 사람이 내 이야기에 집중할 수 있도록 단정하게 입어요. 색이나 작은 무늬로 개성을 더할 수 있어요.','talk']]},
+};
+
+/* ===== 코디 미션: 제목, 상황, 생각할 점, 질문을 고칠 수 있습니다 =====
+   asks: [어떤 옷을 골랐을 때, 보여 줄 질문]. 위에 있는 것부터 3개까지 나옴
+   last: 항상 마지막에 나오는 질문. 점수나 정답은 없음 */
+const eul = s => s + ((s.charCodeAt(s.length - 1) - 44032) % 28 ? '을' : '를');
+const full = id => `${colorName(id)} ${ITEMS[id].name}`;
+const nm = id => ITEMS[id].name;
+const fab = id => FABRICS[fabricOf(id)].name;
+const others = id => `${eul(nm(id))} 골랐네요. 이 장소에서 다른 사람들은 어떻게 느낄까요?`;
+const MISSIONS = [
+  {title:'키가 커 보이게 코디하기', brief:'옷만으로 키가 더 커 보이게 해 보세요.', think:'선의 방향, 위아래 색의 연결', asks:[
+      [s => s.kind('vertical','narrowV'), id => `${eul(printName(id))} 사용했네요. 보는 사람의 시선이 어느 쪽으로 움직일까요?`],
+      [s => s.kind('horizontal','narrowH'), id => `${eul(printName(id))} 사용했네요. 선의 방향이나 간격을 바꾸면 키가 어떻게 달라 보일까요?`],
+      [s => s.pair && s.near(...s.pair) && s.pair[1], () => '위와 아래의 색이 비슷하게 이어져 있네요. 색이 이어지면 왜 길어 보일까요?'],
+      [s => s.pair && s.pair[1], () => '위와 아래의 색이 달라서 시선이 나뉘어요. 비슷한 색으로 이어 보면 어떻게 달라질까요?'],
+      [s => s.w.top && s.w.bottom && look.tuck[s.w.top] && s.w.top, () => '상의를 넣어 입었네요. 내어 입을 때와 다리 길이가 어떻게 달라 보이나요?']],
+    last:'길어 보이는 데 가장 큰 도움을 준 것은 선, 색, 실루엣 중 무엇인가요?'},
+  {title:'시선을 얼굴 쪽으로 모으기', brief:'보는 사람의 눈길이 얼굴 가까이에 머물게 해 보세요.', think:'밝고 선명한 색과 무늬의 위치', asks:[
+      [s => s.w.hat, id => `${eul(full(id))} 썼네요. 얼굴로 눈길을 모으는 데 어떤 역할을 하나요?`],
+      [s => s.motif([s.w.bottom, s.w.shoes]), id => `무늬가 ${nm(id)}에 있네요. 눈길이 먼저 어디로 가나요?`],
+      [s => s.motif([s.w.outer, s.w.top, s.w.dress]), id => `${nm(id)}에 ${eul(printName(id))} 넣었네요. 무늬의 크기를 바꾸면 눈길이 어떻게 달라질까요?`],
+      [s => s.pair && !s.w.dress && s.L(s.pair[0]) > s.L(s.pair[1]) + .12 && s.pair[0], id => `위쪽의 ${full(id)} 색이 아래쪽보다 밝네요. 밝은색은 눈길을 어떻게 끌까요?`],
+      [s => s.pair && !s.w.dress && s.L(s.pair[1]) > s.L(s.pair[0]) + .12 && s.pair[1], id => `아래쪽의 ${full(id)} 색이 위쪽보다 밝네요. 위아래의 밝기를 바꾸면 눈길이 어디로 갈까요?`]],
+    last:'눈길을 얼굴 쪽으로 모으려고 무엇을 강조하고, 무엇을 차분하게 했나요?'},
+  {title:'부드럽고 편안한 느낌 표현하기', brief:'보기만 해도 포근하고 편안한 코디를 만들어 보세요.', think:'곡선과 둥근 무늬, 재질의 촉감, 은은한 색', asks:[
+      [s => s.kind('curve','flower','dot'), id => `${eul(printName(id))} 사용했네요. 둥근 모양은 어떤 느낌을 주나요?`],
+      [s => s.made('leather','denim'), id => `${nm(id)}의 재질이 ${fab(id)}이네요. 만졌을 때의 느낌은 어떨까요?`],
+      [s => s.made('knit','chiffon'), id => `${nm(id) === fab(id) ? '두툼하고 폭신한 니트를' : `${nm(id)}의 재질로 ${eul(fab(id))}`} 골랐네요. 이 재질은 부드러운 느낌을 어떻게 더해 주나요?`],
+      [s => s.kind('straight','diagonal','geometric'), id => `${eul(printName(id))} 사용했네요. 곧은 선을 곡선으로 바꾸면 느낌이 어떻게 달라질까요?`],
+      [s => s.big.find(s.vivid), id => `${eul(full(id))} 골랐네요. 채도를 낮추거나 명도를 높이면 어떤 느낌이 될까요?`],
+      [s => s.big.find(id => s.L(id) > .78), id => `${full(id)}처럼 밝은색은 부드러운 느낌과 어떤 관계가 있을까요?`]],
+    last:'선, 색, 무늬, 재질 중 부드러운 느낌을 가장 잘 나타낸 것은 무엇인가요?'},
+  {title:'활동적이고 경쾌한 느낌 표현하기', brief:'금방이라도 뛰어나갈 듯 생기 있는 코디를 만들어 보세요.', think:'사선과 반복되는 무늬, 선명한 색, 움직이기 편한 옷', asks:[
+      [s => s.kind('diagonal'), () => '사선을 사용했네요. 가로선이나 세로선과 비교하면 어떤 움직임이 느껴지나요?'],
+      [s => s.kind('dot','geometric','character'), id => `${eul(printName(id))} 사용했네요. 같은 모양이 반복되면 어떤 느낌이 드나요?`],
+      [s => s.big.find(s.vivid), id => `${eul(full(id))} 골랐네요. 선명한 색은 어떤 기분을 전해 주나요?`],
+      [s => s.has('loafers','blazer','slacks'), id => `${eul(nm(id))} 골랐네요. 뛰거나 움직일 때는 어떨까요?`],
+      [s => s.big.length && !s.big.some(s.vivid) && s.big[0], () => '차분한 색이 많네요. 한 곳만 선명한 색으로 바꾸면 느낌이 어떻게 달라질까요?']],
+    last:'경쾌한 느낌을 주려고 어떤 선이나 색을 골랐나요?'},
+  {title:'유사색 또는 보색 배색으로 코디하기', brief:'두 옷의 색을 유사색이나 보색으로 맞춰 보세요.', think:'색상환에서 두 색의 거리', asks:[
+      [s => s.mixName === '유사색 배색' && 'x', () => '가까운 색끼리 어울렸네요. 두 색은 어떤 색을 함께 가지고 있나요?'],
+      [s => s.mixName === '보색 배색' && 'x', () => '마주 보는 색끼리 만났네요. 두 색이 나란히 있으면 서로 어떻게 보이나요?'],
+      [s => /무채색/.test(s.mixName) && 'x', () => '흰색, 검정, 회색은 색상이 없는 무채색이에요. 두 옷을 모두 유채색으로 바꾸면 어떤 배색이 될까요?'],
+      [s => /같은|톤온톤|차이/.test(s.mixName) && 'x', s => `지금은 ${s.mixName}이네요. 색상환에서 더 가까운 색이나 마주 보는 색을 찾아보면 어떨까요?`],
+      [s => s.mixName === '보색 배색' && 'x', () => '한쪽 색의 채도를 낮추거나 넓이를 줄이면 느낌이 어떻게 달라질까요?']],
+    last:'이 배색은 어떤 날, 어떤 기분일 때 입으면 좋을까요?'},
+  {title:'봄날 친척 결혼식', scene:'wedding', brief:'따뜻한 봄날, 친척의 결혼식에 초대받았어요.', think:'단정함, 신부의 흰옷과 겹치지 않는 색', asks:[
+      [s => (s.white(s.w.dress) && s.w.dress) || (s.white(s.w.top) && s.white(s.w.bottom) && !s.w.outer && s.w.top), () => '흰색 옷이 많네요. 흰옷을 입은 신부와 하객들은 어떻게 느낄까요?'],
+      [s => s.has('gymtop','gympants','cap','hoodie','jeans','sandals'), others],
+      [s => s.big.length && s.big.every(id => s.L(id) < .5) && s.big[0], () => '어두운 색이 많네요. 축하하는 마음을 나타내려면 어디에 밝은색을 더할 수 있을까요?'],
+      [s => s.kind('animal','character'), id => `${eul(printName(id))} 골랐네요. 주인공인 신랑 신부보다 눈에 띄지는 않을까요?`],
+      [s => s.has('blazer','slacks','shirt','loafers','dressA','dressH','dressX'), id => `${eul(nm(id))} 골랐네요. 이 옷은 축하하는 자리에 어떤 인상을 주나요?`],
+      [s => s.big.find(id => s.L(id) > .78 && !s.white(id)), id => `${full(id)}의 밝은색에서 봄이 느껴지나요?`]],
+    last:'축하하는 마음과 예의를 나타내려고 색과 재질을 어떻게 골랐나요?'},
+  {title:'장례식장 조문', scene:'funeral', brief:'친구의 할머니께서 돌아가셔서 조문을 가요.', think:'어둡고 차분한 색, 화려한 무늬 피하기', asks:[
+      [s => s.ids.find(id => s.vivid(id) || (s.L(id) > .78 && !s.white(id))), id => `${eul(full(id))} 골랐네요. 슬픔에 잠긴 가족은 이 색을 보고 어떻게 느낄까요?`],
+      [s => s.big.find(id => MOTIFS[kindOf(id)]), id => `${nm(id)}에 ${printName(id)}가 있네요. 추모하는 자리의 분위기와 어울릴까요?`],
+      [s => s.has('gymtop','gympants','hoodie','jeans','sandals'), others],
+      [s => s.w.hat, id => `${eul(nm(id))} 쓰고 있네요. 실내에서 예를 갖추어 인사할 때는 어떻게 하면 좋을까요?`],
+      [s => s.big.length && s.big.every(id => s.L(id) < .5 || s.white(id) || s.gray(id)) && s.big[0], () => '차분한 색으로 맞췄네요. 이 색은 가족에게 어떤 마음을 전해 줄까요?']],
+    last:'위로하는 마음을 전하려고 색과 무늬를 어떻게 골랐나요?'},
+  {title:'가을 체육대회', scene:'field', brief:'맑은 가을날, 이어달리기와 줄다리기를 해요.', think:'활동성, 땀 흡수, 신축성', asks:[
+      [s => s.has('loafers','sandals'), id => `${eul(nm(id))} 신었네요. 달리거나 멈출 때 발은 어떨까요?`],
+      [s => s.has('dressA','dressH','dressX','skirt','slacks','blazer','jeans'), id => `${eul(nm(id))} 골랐네요. 달리기나 줄다리기를 할 때 움직임은 어떨까요?`],
+      [s => s.made('leather','wool','chiffon'), id => `${nm(id)}의 재질이 ${fab(id)}이네요. 땀을 흘렸을 때 어떤 느낌일까요?`],
+      [s => s.has('gymtop','gympants'), id => `${eul(nm(id))} 골랐네요. 어떤 점이 운동에 도움이 되나요?`],
+      [s => s.made('cotton'), id => `${nm(id)}의 재질은 면이네요. 면은 땀을 잘 흡수하지만 천천히 말라요. 하루 종일 운동한다면 어떨까요?`],
+      [s => s.w.hat, id => `${eul(nm(id))} 썼네요. 햇빛을 가려 주지만, 달릴 때는 어떨까요?`]],
+    last:'편하게 움직이려고 재질과 옷의 모양을 어떻게 골랐나요?'},
+  {title:'여름 가족 여행', scene:'trip', brief:'햇볕이 뜨거운 여름, 가족과 바닷가로 여행을 가요.', think:'통풍, 햇빛 차단', asks:[
+      [s => s.made('knit','wool','leather'), id => `${nm(id) === fab(id) ? '두툼한 니트를 골랐네요' : `${nm(id)}의 재질이 ${fab(id)}이네요`}. 더운 날 바람이 잘 통할까요?`],
+      [s => !s.w.hat && 'x', () => '모자를 쓰지 않았네요. 뜨거운 햇빛을 어떻게 가릴 수 있을까요?'],
+      [s => s.w.hat, id => `${eul(nm(id))} 썼네요. 챙의 넓이는 햇빛을 가리는 데 어떤 영향을 줄까요?`],
+      [s => s.big.find(id => s.L(id) < .5), id => `${eul(full(id))} 골랐네요. 어두운색은 햇빛을 더 많이 흡수해요. 한낮에는 어떨까요?`],
+      [s => s.w.shoes, id => `${eul(nm(id))} 신었네요. 모래밭을 걸을 때와 오래 걸을 때를 생각하면 어떤가요?`],
+      [s => s.made('chiffon','cotton'), id => `${nm(id)}의 재질로 ${eul(fab(id))} 골랐네요. 더운 날 어떤 점이 좋을까요?`]],
+    last:'시원하면서 햇빛도 막으려고 색과 재질을 어떻게 골랐나요?'},
+  {title:'학교 발표회', scene:'talk', brief:'무대에 올라 우리 모둠의 작품을 발표해요.', think:'단정함과 개성의 균형', asks:[
+      [s => s.w.hat, id => `${eul(nm(id))} 썼네요. 무대에서 표정이 잘 보일까요?`],
+      [s => s.big.find(id => MOTIFS[kindOf(id)] && look.line[id].size !== 'small'), id => `${nm(id)}의 ${printName(id)}가 눈에 잘 띄네요. 듣는 사람이 발표 내용에 집중하기에 어떨까요?`],
+      [s => s.has('gymtop','gympants','sandals','hoodie'), others],
+      [s => s.has('blazer','shirt','slacks','loafers'), id => `${eul(nm(id))} 골라 단정해 보이네요. 나만의 개성은 어디에 담았나요?`],
+      [s => s.ids.find(s.vivid), id => `${eul(full(id))} 골랐네요. 이 색은 나를 어떤 사람으로 보이게 할까요?`]],
+    last:'단정함과 개성을 함께 나타내려고 무엇을 골랐나요?'},
+];
+// 지금 입은 옷을 미션 질문에서 쓰기 쉽게 정리
+function facts() {
+  const w = look.wear, ids = Object.values(w).filter(Boolean), big = ids.filter(id => look.line[id]);
+  const L = id => toLCH(hex(id))[0], C = id => toLCH(hex(id))[1], p = pairOf(w), pair = p[0] && p[1] ? p : null;
+  return {w, ids, big, L, pair,
+    vivid:id => C(id) > .12, gray:id => C(id) < .03, white:id => !!id && L(id) > .92 && C(id) < .03,
+    near:(a, b) => Math.abs(L(a) - L(b)) < .13 && (colorInfo(look.color[a]).angle === null ? C(b) < .03 : colorInfo(look.color[b]).angle !== null && gap(colorInfo(look.color[a]).angle, colorInfo(look.color[b]).angle) <= 36),
+    kind:(...k) => big.find(id => k.includes(kindOf(id))), made:(...f) => big.find(id => f.includes(fabricOf(id))),
+    has:(...i) => i.find(id => ids.includes(id)), motif:list => list.find(id => id && MOTIFS[kindOf(id)]),
+    mixName:pair ? harmony(...pair)[0] : ''};
+}
+function questions(m) {
+  const s = facts(), w = s.w, out = [];
+  if (!w.shoes || (!w.dress && (!w.top || !w.bottom))) out.push('아직 고르지 않은 옷이 있네요. 무엇을 더하면 이 코디가 완성될까요?');
+  for (const [test, text] of m.asks) {
+    const id = test(s);
+    if (id && out.length < 3) out.push(text(id === 'x' ? s : id));
+  }
+  if (!out.length) out.push('이 코디에서 하나만 바꾼다면 무엇을 바꾸고 싶나요? 바꾸면 느낌이 어떻게 달라질까요?');
+  return [...out, m.last];
+}
+
+/* ===== 배경 그림: 가운데에는 캐릭터가 서므로 위쪽과 양옆에 그림 ===== */
+const twin = s => s + `<g transform="matrix(-1 0 0 1 800 0)">${s}</g>`;
+const bloom = (x, y, r, c, mid = '#fff3c4') => `<g transform="translate(${x} ${y}) scale(${r / 10})">${[0,60,120,180,240,300].map(a => `<ellipse cy="-6.5" rx="4.6" ry="6" transform="rotate(${a})" fill="${c}"/>`).join('')}<circle r="3.6" fill="${mid}"/></g>`;
+const mum = (x, y, r) => `<g transform="translate(${x} ${y}) scale(${r / 10})">${[...Array(12)].map((_, i) => `<ellipse cy="-6.4" rx="2" ry="4.6" transform="rotate(${i * 30})" fill="#fff" stroke="#d6d3df" stroke-width=".5"/>`).join('')}<circle r="3.4" fill="#f4efcf"/></g>`;
+const SCENES = {
+  wedding:{name:'결혼식장', art:() => {
+    const arch = [...Array(19)].map((_, i) => { const a = Math.PI * i / 18; return [400 - 232 * Math.cos(a), 292 - 232 * Math.sin(a)] });
+    const side = [350,408,466,524,582].map(y => [168, y]);
+    const petals = ['#ffafcc','#fff','#cdb4db','#ffd6e4'];
+    return `<path d="M0 0H800V660H0Z" fill="#fdeef4"/><path d="M0 0H800V60Q700 130 600 60Q500 130 400 60Q300 130 200 60Q100 130 0 60Z" fill="#fff" opacity=".8"/>
+      <path d="M0 640H800V800H0Z" fill="#f1dfe9"/><path d="M300 640H500L620 800H180Z" fill="#fff"/><path d="M300 640L180 800M500 640L620 800" stroke="#ffafcc" stroke-width="5"/>
+      <path d="M168 640V292A232 232 0 0 1 632 292V640" fill="none" stroke="#d9c3a5" stroke-width="10"/>`
+      + arch.map(([x, y], i) => `<ellipse cx="${x + 12}" cy="${y + 12}" rx="17" ry="9" transform="rotate(${i * 40} ${x} ${y})" fill="#a9cfa4"/>` + bloom(x, y, 24, petals[i % 4])).join('')
+      + twin(side.map(([x, y], i) => `<ellipse cx="${x - 14}" cy="${y + 14}" rx="17" ry="9" fill="#a9cfa4"/>` + bloom(x, y, 22, petals[(i + 1) % 4])).join('')
+      + `<path d="M58 660V560H110V660" fill="#fff" stroke="#e3cdd9" stroke-width="4"/>` + bloom(66, 540, 26, '#ffafcc') + bloom(100, 528, 28, '#fff') + bloom(84, 506, 24, '#cdb4db'))}},
+  funeral:{name:'장례식장', art:() => `<path d="M0 0H800V660H0Z" fill="#e4e2ea"/><path d="M0 640H800V800H0Z" fill="#cbc8d4"/>
+      ${[180,290,400,510].map((x, i) => `<path d="M${x} ${i % 2 ? 90 : 78}L${x + 110} ${i % 2 ? 78 : 90}V640H${x}Z" fill="${i % 2 ? '#f3f1f6' : '#faf9fc'}" stroke="#bdb8ca" stroke-width="4"/>`).join('')}
+      <path d="M150 560H650V640H150Z" fill="#fff" stroke="#c9c5d3" stroke-width="4"/>`
+      + [...Array(15)].map((_, i) => mum(172 + i * 32.6, 552 - (i % 2) * 14, 23)).join('') + [...Array(8)].map((_, i) => mum(286 + i * 32.6, 128 + Math.abs(i - 3.5) * 7, 19)).join('')
+      + twin(`<path d="M92 420L60 690M92 420L124 690" stroke="#a79fb5" stroke-width="7"/><circle cx="92" cy="350" r="62" fill="#a3b8a2"/>` + [...Array(11)].map((_, i) => mum(92 + 58 * Math.cos(i * .5712), 350 + 58 * Math.sin(i * .5712), 24)).join('') + mum(76, 340, 25) + mum(108, 340, 25) + mum(92, 368, 25)
+      + `<path d="M80 414L68 530L82 520L90 534V414ZM104 414L116 530L102 520L94 534V414Z" fill="#fff" stroke="#c9c5d3" stroke-width="3"/>`)},
+  field:{name:'운동장', art:() => {
+    const flags = ['#ffafcc','#fbd65b','#9fd0f0','#a9cf5a','#cdb4db'];
+    const row = (y, drop, n) => `<path d="M0 ${y}Q400 ${y + drop * 2} 800 ${y}" fill="none" stroke="#8f86a8" stroke-width="3"/>` + [...Array(n)].map((_, i) => { const t = (i + .5) / n, x = 800 * t, yy = y + drop * 4 * t * (1 - t); return `<path d="M${x - 17} ${yy}H${x + 17}L${x} ${yy + 40}Z" fill="${flags[i % 5]}"/>` }).join('');
+    return `<path d="M0 0H800V600H0Z" fill="#d5ecfb"/><g fill="#fff"><path d="M90 250q8-34 44-28q18-32 52-10q36-6 36 38ZM560 220q8-34 44-28q18-32 52-10q36-6 36 38Z"/></g>
+      <path d="M0 560V470Q60 410 120 456Q170 390 240 446Q310 400 370 450Q440 396 510 448Q580 392 650 446Q730 400 800 462V560Z" fill="#e9b872"/><path d="M0 560V510Q90 460 180 504Q290 456 400 508Q520 460 620 504Q720 464 800 506V560Z" fill="#a9cf8a"/>
+      <path d="M0 555H800V800H0Z" fill="#eebc9a"/><path d="M0 555H800V590H0Z" fill="#b9d99b"/>
+      <path d="M330 590L60 800M377 590L262 800M423 590L538 800M470 590L740 800" stroke="#fff" stroke-width="7"/>`
+      + row(28, 42, 17) + row(112, 34, 15)}},
+  trip:{name:'바닷가 여행지', art:() => `<path d="M0 0H800V480H0Z" fill="#cfeafa"/><circle cx="470" cy="104" r="50" fill="#fbd65b"/>${[...Array(12)].map((_, i) => `<path d="M470 34V16" stroke="#fbd65b" stroke-width="9" stroke-linecap="round" transform="rotate(${i * 30} 470 104)"/>`).join('')}
+      <g fill="#fff"><path d="M190 190q8-34 44-28q18-32 52-10q36-6 36 38ZM590 260q8-34 44-28q18-32 52-10q36-6 36 38Z"/></g>
+      <path d="M0 420H800V620H0Z" fill="#8fd0dd"/><path d="M0 470q50-18 100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0M0 520q50-18 100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0" fill="none" stroke="#fff" stroke-width="6" opacity=".7"/>
+      <path d="M150 420L176 396H258L276 420Z" fill="#fff"/><path d="M214 396V312L262 388H214Z" fill="#ffafcc"/><path d="M206 396V326L172 388H206Z" fill="#fff"/>
+      <path d="M0 596Q200 560 400 590T800 580V800H0Z" fill="#fbe7bd"/><path d="M0 596Q200 560 400 590T800 580" fill="none" stroke="#fff" stroke-width="12"/>
+      <path d="M690 690Q676 520 640 380" fill="none" stroke="#b98d68" stroke-width="20" stroke-linecap="round"/>${[-160,-120,-65,-20,20].map(a => `<path d="M640 380q50-42 118 6q-62-10-118-6Z" fill="#7fbf8a" transform="rotate(${a} 640 380)"/>`).join('')}
+      <path d="M126 700L150 470" stroke="#b98d68" stroke-width="9"/><path d="M26 540Q60 400 156 420Q250 444 268 560Z" fill="#ffafcc"/><path d="M98 548Q112 440 156 420Q176 470 178 554Z" fill="#fff"/>`},
+  talk:{name:'발표회장', art:() => `<path d="M0 0H800V660H0Z" fill="#e6dcf3"/><path d="M200 64H600V330H200Z" fill="#fff" stroke="#6a55b5" stroke-width="9"/>
+      <rect x="222" y="98" width="92" height="76" rx="14" fill="#cdb4db"/><circle cx="292" cy="120" r="10" fill="#fff3c4"/><path d="M230 166L256 132L276 154L288 142L306 166Z" fill="#6a55b5"/>
+      <path d="M488 112H572M488 138H572M488 164H544M226 204H310M226 230H286" stroke="#cdb4db" stroke-width="10" stroke-linecap="round"/><path d="M494 290V250M522 290V222M550 290V202" stroke="#ffafcc" stroke-width="18"/>
+      <path d="M0 640H800V800H0Z" fill="#e2bf9c"/><path d="M0 640H800V656H0Z" fill="#c99f7a"/><path d="M0 700H800M0 750H800M130 656L90 800M310 656L290 800M490 656L510 800M670 656L710 800" stroke="#cfa782" stroke-width="3"/>
+      <path d="M250 0L60 640H330ZM550 0L740 640H470Z" fill="#fff8d6" opacity=".5"/>`
+      + twin(`<path d="M0 0H150Q170 320 96 640H0Z" fill="#cdb4db"/><path d="M36 0Q50 320 26 640M84 0Q100 320 62 640M124 0Q142 300 88 600" fill="none" stroke="#b295c6" stroke-width="7"/>`)
+      + `<path d="M0 0H800V34Q750 74 700 34Q650 74 600 34Q550 74 500 34Q450 74 400 34Q350 74 300 34Q250 74 200 34Q150 74 100 34Q50 74 0 34Z" fill="#ffafcc"/>
+      <path d="M150 520H276L262 700H164Z" fill="#b98d68"/><path d="M140 504H286V526H140Z" fill="#9c7352"/><path d="M226 504Q222 460 244 446" fill="none" stroke="#2e2640" stroke-width="5"/><circle cx="246" cy="442" r="10" fill="#2e2640"/>`},
+};
+const sceneNow = () => mode === 'tpo' ? TPO[card].more[example]?.[2] : mission === null ? undefined : MISSIONS[mission].scene;
+let shownScene;
+function drawScene() {
+  const key = sceneNow();
+  if (key === shownScene) return;
+  shownScene = key;
+  $('scene').innerHTML = key ? `<g class="arrive">${SCENES[key].art()}</g>` : '';
+  $('scene').setAttribute('aria-label', key ? `배경: ${SCENES[key].name}` : '');
+  $('scene').toggleAttribute('hidden', !key);
+}
+function drawLearn() {
+  document.querySelector('main').dataset.mode = mode;
+  press('#modes button', d => d.mode === mode);
+  $('closet').hidden = mode !== 'closet';
+  $('tpo').hidden = mode !== 'tpo';
+  $('missions').hidden = mode !== 'mission';
+  $('job').hidden = mission === null;
+  if (mission !== null) {
+    const m = MISSIONS[mission];
+    $('jobTitle').textContent = `미션 ${mission + 1}. ${m.title}`;
+    $('jobText').textContent = `${m.brief} 생각할 점: ${m.think}`;
+  }
+  if (mode === 'tpo') {
+    const t = TPO[card];
+    press('#cards button', d => d.card === card);
+    write('cardTip', [`${t.name}(${t.en}): ${t.ask}`, t.tip]);
+    if ($('examples').dataset.card !== card) {
+      $('examples').dataset.card = card;
+      $('examples').innerHTML = t.more.map(([n], i) => `<button id="example-${i}" data-example="${i}">${n}</button>`).join('');
+    }
+    press('#examples button', d => +d.example === example);
+    write('exampleTip', t.more[example] ? t.more[example].slice(0, 2) : ['하나를 골라 보세요', '어떤 옷차림이 어울릴지 먼저 떠올려 본 다음 눌러 보세요.']);
+  }
+  if (mode === 'mission') document.querySelectorAll('#missions [data-mission]').forEach(b => {
+    const n = +b.dataset.mission;
+    b.setAttribute('aria-pressed', n === mission);
+    b.lastChild.textContent = n === mission ? '하는 중' : done.includes(n) ? '해 봤어요' : '';
+  });
+}
+function goTo(next) {
+  mode = next;
+  render();
+  $('panel').scrollTop = 0;
+}
+
 /* ===== 6. 화면 그리기 ===== */
 $('tabs').innerHTML = TABS.map(([k, n]) => `<button id="tab-${k}" data-tab="${k}">${n}</button>`).join('');
 $('colors').innerHTML = COLORS.map(([n, h], i) => `<button id="color-${i}" data-color="${n}"><i style="background:${h}"></i>${n}</button>`).join('');
@@ -648,6 +927,8 @@ $('fabrics').innerHTML = Object.entries(FABRICS).map(([k, v]) => {
   fabric = '';
   return `<button id="fabric-${k}" data-fabric="${k}"><svg viewBox="4 4 80 80" aria-hidden="true">${v.clear < 1 ? '<rect width="88" height="88" fill="#fff"/><circle cx="58" cy="58" r="24" fill="#6A55B5"/>' : ''}${swatch}</svg>${v.name}</button>`;
 }).join('');
+$('cards').innerHTML = Object.entries(TPO).map(([k, t], i) => `<button id="card-${k}" data-card="${k}" style="animation-delay:${i * .08}s"><b>${k}</b>${t.name}<small>${t.en}</small></button>`).join('');
+document.querySelectorAll('.jobs').forEach((box, part) => box.innerHTML = MISSIONS.map((m, i) => !!m.scene === !!part ? `<button id="mission-${i + 1}" data-mission="${i}"><i>${i + 1}</i><span>${m.title}</span><em></em></button>` : '').join(''));
 const press = (sel, test) => document.querySelectorAll(sel).forEach(b => b.setAttribute('aria-pressed', !!test(b.dataset)));
 
 /* ===== 색의 효과와 배색 ===== */
@@ -704,7 +985,7 @@ function drawDoll() {
   // 방금 입은 옷만 움직이며 나타남
   const put = (slot, part) => { const s = draw(w[slot], part, tucked); return s && `<g data-off="${slot}" class="${shownWho === who && shown.wear[slot] !== w[slot] ? 'wear' : ''}">${s}</g>` };
   const top = put('top', 'torso'), bottom = put('bottom', 'torso');
-  $('doll').innerHTML = `<rect x="56" y="-10" width="288" height="712" rx="144" fill="var(--bg)" opacity=".85"/>
+  $('doll').innerHTML = `<rect x="56" y="-10" width="288" height="712" rx="144" fill="var(--bg)" opacity="${sceneNow() ? .32 : .85}"/>
     <ellipse cx="200" cy="722" rx="${118 * p.wide[3]}" ry="15" fill="${INK}" opacity=".16"/>
     <g class="${shownWho === who ? '' : 'arrive'}"><g transform="translate(0 ${lift.toFixed(1)})"><g fill="${p.hair}">${p.back}</g>`
     + fit(body(p.skin, l, (!w.top || sheer(w.top)) && (!w.dress || sheer(w.dress)), !w.bottom && !w.dress,
@@ -722,6 +1003,8 @@ const withWord = s => (s.charCodeAt(s.length - 1) - 44032) % 28 ? '과' : '와';
 const write = (id, [head, text]) => { const t = `<b>${head}</b>${text}`; if ($(id).dataset.t !== t) { $(id).dataset.t = t; $(id).innerHTML = t } };
 function render() {
   const w = look.wear, on = w[tab];
+  drawLearn();
+  drawScene();
   drawPatterns();
   drawDoll();
   if (shownTab !== tab) {
@@ -790,17 +1073,26 @@ function render() {
   $('hint').hidden = !list.length;
   $('undo').disabled = !past.length;
   $('reset').disabled = JSON.stringify(look) === JSON.stringify(start());
-  try { sessionStorage.setItem(KEY, JSON.stringify({look, who, tab})) } catch {}
+  try { sessionStorage.setItem(KEY, JSON.stringify({look, who, tab, mode, mission, done})) } catch {}
 }
 
 /* ===== 7. 누르기 ===== */
 document.querySelector('main').addEventListener('click', e => {
   const off = e.target.closest('[data-off]');
-  if (off) return change(() => look.wear[off.dataset.off] = null);   // 캐릭터가 입은 옷을 누르면 벗기
+  if (off) return mode === 'closet' && change(() => look.wear[off.dataset.off] = null);   // 캐릭터가 입은 옷을 누르면 벗기
   const b = e.target.closest('button');
   if (!b) return;
   const d = b.dataset, on = look.wear[tab];
-  if (d.tab) { tab = d.tab; render() }
+  if (d.mode) goTo(d.mode);
+  else if (d.card) { if (d.card !== card) { card = d.card; example = -1 } render() }
+  else if (d.example) { example = +d.example; render() }
+  else if (d.mission) { mission = +d.mission; goTo('closet'); $('mode-closet').focus({preventScroll:true}) }
+  else if (b.id === 'jobStop') { mission = null; goTo('mission') }
+  else if (b.id === 'jobThink') {
+    $('asks').innerHTML = questions(MISSIONS[mission]).map(q => `<li>${q}</li>`).join('');
+    $('askBox').showModal();
+  }
+  else if (d.tab) { tab = d.tab; render() }
   else if (d.who) { who = d.who; render() }
   else if (d.item) change(() => wear(d.item));
   else if (d.line) change(() => look.line[on].kind = d.line);
@@ -815,6 +1107,14 @@ document.querySelector('main').addEventListener('click', e => {
   else if (b.id === 'undo') { look = JSON.parse(past.pop()); render() }
 });
 $('tones').addEventListener('input', e => change(() => look.tone[look.wear[tab]][e.target.id] = +e.target.value));
+
+$('askFix').addEventListener('click', () => $('askBox').close());
+$('askDone').addEventListener('click', () => {
+  if (!done.includes(mission)) done.push(mission);
+  mission = null;
+  $('askBox').close();
+  goTo('mission');
+});
 
 /* ===== 8. 얼굴 사진 넣기 ===== */
 let picks = 0;       // 몇 번째로 고른 사진인지
